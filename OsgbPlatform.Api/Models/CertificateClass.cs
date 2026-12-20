@@ -1,6 +1,6 @@
 namespace OsgbPlatform.Api.Models
 {
-    // Safety specialist class. C: low hazard; B: low hazard and hazardous; A: every hazard class.
+    // Safety specialist class; which hazard classes it may serve: CertificateRules.CanServe.
     public enum CertificateClass
     {
         A = 1,

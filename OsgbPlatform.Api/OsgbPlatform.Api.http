@@ -186,7 +186,7 @@ Accept: application/json
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/employees?isActive=false
 Accept: application/json
 
-### Employees: active, first page of two -> 200, Id 1 and 2, totalCount 3, totalPages 2
+### Employees: active, first page of two -> 200, Id 1 and 2, totalCount 5, totalPages 3
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/employees?isActive=true&page=1&pageSize=2
 Accept: application/json
 
@@ -234,14 +234,14 @@ Accept: application/json
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/certificates/999
 Accept: application/json
 
-### Certificates: add a specialist certificate -> 201 + Location, Id 5
+### Certificates: add a specialist certificate -> 201 + Location, Id 7
 POST {{OsgbPlatform.Api_HostAddress}}/api/v1/employees/1/certificates
 Content-Type: application/json
 
 {
   "type": "SafetySpecialist",
-  "class": "A",
-  "documentNumber": "ISG-A-000102",
+  "class": "B",
+  "documentNumber": "ISG-B-000102",
   "validUntil": "2029-01-31"
 }
 
@@ -383,7 +383,7 @@ Content-Type: application/json
   "validUntil": "abc"
 }
 
-### Reports: expiring certificates, default 30 days -> 200, certificate 4 (expired)
+### Reports: expiring certificates, default 30 days -> 200, certificates 4 and 6 (expired)
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/reports/expiring-certificates
 Accept: application/json
 
@@ -395,7 +395,7 @@ Content-Type: application/json
   "validUntil": "{{$datetime "yyyy-MM-dd" 10 d}}"
 }
 
-### Reports: expiring certificates -> 200, certificate 4, then 2 (daysRemaining 10)
+### Reports: expiring certificates -> 200, certificates 4 and 6, then 2 (daysRemaining 10)
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/reports/expiring-certificates?withinDays=30
 Accept: application/json
 
@@ -470,7 +470,7 @@ Accept: application/json
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/customers/999/contracts
 Accept: application/json
 
-### Contracts: details with customer name and 3 assignments -> 200
+### Contracts: details with customer name and 3 assignments, specialist Burak Deneme -> 200
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/contracts/1
 Accept: application/json
 
@@ -478,7 +478,7 @@ Accept: application/json
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/contracts/999
 Accept: application/json
 
-### Assignments: assign employee 1 to contract 2 -> 201 + Location /assignments/5
+### Assignments: class B specialist to a Hazardous customer (contract 2) -> 201 + Location /assignments/5
 POST {{OsgbPlatform.Api_HostAddress}}/api/v1/contracts/2/assignments
 Content-Type: application/json
 
@@ -496,8 +496,44 @@ Content-Type: application/json
   "role": "SafetySpecialist"
 }
 
-### Assignments: inactive employee -> 422
+### Assignments: physician certificate without a class, employee 2 to contract 2 -> 201 + Location /assignments/6
 POST {{OsgbPlatform.Api_HostAddress}}/api/v1/contracts/2/assignments
+Content-Type: application/json
+
+{
+  "employeeId": 2,
+  "role": "OccupationalPhysician"
+}
+
+### Assignments: class B specialist to a VeryHazardous customer (contract 1) -> 422, detail mentions VeryHazardous
+POST {{OsgbPlatform.Api_HostAddress}}/api/v1/contracts/1/assignments
+Content-Type: application/json
+
+{
+  "employeeId": 1,
+  "role": "SafetySpecialist"
+}
+
+### Assignments: no certificate for the role, employee 2 as specialist -> 422, "no valid SafetySpecialist certificate"
+POST {{OsgbPlatform.Api_HostAddress}}/api/v1/contracts/3/assignments
+Content-Type: application/json
+
+{
+  "employeeId": 2,
+  "role": "SafetySpecialist"
+}
+
+### Assignments: expired certificate, employee 6 (class C) to a LowHazard customer -> 422, "no valid SafetySpecialist certificate"
+POST {{OsgbPlatform.Api_HostAddress}}/api/v1/contracts/3/assignments
+Content-Type: application/json
+
+{
+  "employeeId": 6,
+  "role": "SafetySpecialist"
+}
+
+### Assignments: inactive employee -> 422, inactivity message (checked before certificates)
+POST {{OsgbPlatform.Api_HostAddress}}/api/v1/contracts/3/assignments
 Content-Type: application/json
 
 {
@@ -599,8 +635,8 @@ Content-Type: application/json
   "version": "{{contract2Version}}"
 }
 
-### Reports: professional workload -> 200, employee 1 rank 1, employees 2 and 3 rank 2
-# The assignment on Draft contract 2 is not counted.
+### Reports: professional workload -> 200, employees 1, 5, 2 and 3 all rank 1 (one active contract each)
+# The assignments on Draft contract 2 are not counted.
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/reports/professional-workload
 Accept: application/json
 

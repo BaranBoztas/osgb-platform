@@ -62,7 +62,7 @@ namespace OsgbPlatform.Api.Data
         ];
 
         // Added through the navigation: the employee's Id is not known until it is saved.
-        // Certificate 4 is already expired.
+        // Certificates 4 and 6 are already expired.
         private static List<Employee> CreateEmployeesWithCertificates() =>
         [
             new()
@@ -84,6 +84,16 @@ namespace OsgbPlatform.Api.Data
             {
                 FullName = "Ali Taslak", Title = "İş Güvenliği Uzmanı", IsActive = false,
                 Certificates = [new() { Type = CertificateType.SafetySpecialist, Class = CertificateClass.C, DocumentNumber = "ISG-C-000401", ValidUntil = new DateOnly(2026, 1, 31) }]
+            },
+            new()
+            {
+                FullName = "Burak Deneme", Title = "İş Güvenliği Uzmanı", IsActive = true,
+                Certificates = [new() { Type = CertificateType.SafetySpecialist, Class = CertificateClass.A, DocumentNumber = "ISG-A-000501", ValidUntil = new DateOnly(2029, 9, 30) }]
+            },
+            new()
+            {
+                FullName = "Elif Taslak", Title = "İş Güvenliği Uzmanı", IsActive = true,
+                Certificates = [new() { Type = CertificateType.SafetySpecialist, Class = CertificateClass.C, DocumentNumber = "ISG-C-000601", ValidUntil = new DateOnly(2026, 3, 31) }]
             }
         ];
 
@@ -97,6 +107,7 @@ namespace OsgbPlatform.Api.Data
             var ayse = employees.Single(e => e.FullName == "Ayşe Örnek");
             var mehmet = employees.Single(e => e.FullName == "Mehmet Deneme");
             var zeynep = employees.Single(e => e.FullName == "Zeynep Test");
+            var burak = employees.Single(e => e.FullName == "Burak Deneme");
 
             return
             [
@@ -106,7 +117,7 @@ namespace OsgbPlatform.Api.Data
                     StartDate = new DateOnly(2026, 1, 1), ApprovedOn = new DateOnly(2026, 1, 3), MonthlyFee = 45_000.00m,
                     Assignments =
                     [
-                        new() { Employee = ayse, Role = AssignmentRole.SafetySpecialist },
+                        new() { Employee = burak, Role = AssignmentRole.SafetySpecialist },
                         new() { Employee = mehmet, Role = AssignmentRole.OccupationalPhysician },
                         new() { Employee = zeynep, Role = AssignmentRole.OtherHealthPersonnel }
                     ]

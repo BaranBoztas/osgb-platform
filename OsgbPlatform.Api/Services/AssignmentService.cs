@@ -3,6 +3,7 @@ using OsgbPlatform.Api.Data;
 using OsgbPlatform.Api.Dtos;
 using OsgbPlatform.Api.Exceptions;
 using OsgbPlatform.Api.Mapping;
+using OsgbPlatform.Api.Models;
 
 namespace OsgbPlatform.Api.Services
 {
@@ -10,14 +11,23 @@ namespace OsgbPlatform.Api.Services
     {
         private readonly OsgbDbContext _db;
 
-        public AssignmentService(OsgbDbContext db)
+        private readonly TimeProvider _timeProvider;
+
+        public AssignmentService(OsgbDbContext db, TimeProvider timeProvider)
         {
             _db = db;
+            _timeProvider = timeProvider;
         }
 
         public async Task<AssignmentResponse?> CreateAsync(int contractId, CreateAssignmentRequest request, CancellationToken cancellationToken)
         {
-            if (!await _db.Contracts.AnyAsync(c => c.Id == contractId, cancellationToken))
+            // Nullable so that "no contract" differs from a default enum value.
+            var hazardClass = await _db.Contracts
+                .Where(c => c.Id == contractId)
+                .Select(c => (HazardClass?)c.Customer.HazardClass)
+                .FirstOrDefaultAsync(cancellationToken);
+
+            if (hazardClass is null)
             {
                 return null;
             }
@@ -34,6 +44,27 @@ namespace OsgbPlatform.Api.Services
             if (!employee.IsActive)
             {
                 throw new UnprocessableEntityException($"Employee {request.EmployeeId} is not active and cannot be assigned.");
+            }
+
+            var today = DateOnly.FromDateTime(_timeProvider.GetLocalNow().DateTime);
+            var requiredType = request.Role.RequiredCertificateType();
+
+            var validClasses = await _db.Certificates
+                .AsNoTracking()
+                .Where(c => c.EmployeeId == employee.Id && c.Type == requiredType && c.ValidUntil >= today)
+                .Select(c => c.Class)
+                .ToListAsync(cancellationToken);
+
+            if (validClasses.Count == 0)
+            {
+                throw new UnprocessableEntityException($"Employee {request.EmployeeId} has no valid {requiredType} certificate.");
+            }
+
+            // A specialist certificate without a class does not qualify.
+            if (request.Role == AssignmentRole.SafetySpecialist
+                && !validClasses.Any(c => c is not null && c.Value.CanServe(hazardClass.Value)))
+            {
+                throw new UnprocessableEntityException($"Employee {request.EmployeeId} has no safety specialist certificate valid for {hazardClass} workplaces.");
             }
 
             var assignment = request.ToEntity(contractId);

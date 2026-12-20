@@ -8,7 +8,7 @@ It is a portfolio project built with ASP.NET Core and SQL Server; all data is sy
 - **OSGB:** a company that provides occupational health and safety services to other companies (workplace safety specialists, occupational physicians, other health personnel).
 - **Hazard class:** every client company has one: less dangerous (`LowHazard`), dangerous (`Hazardous`) or very dangerous (`VeryHazardous`).
 - **Certificates:** OSGB staff hold professional certificates (safety specialist certificates also have a class A, B or C); each certificate is valid until a given date.
-- **Contracts and assignments:** an OSGB signs a service contract with a client company and assigns staff to it as safety specialist, occupational physician or other health personnel.
+- **Contracts and assignments:** an OSGB signs a service contract with a client company and assigns staff to it as safety specialist, occupational physician or other health personnel; the assigned person must hold a valid certificate for the role, and a safety specialist's class must cover the customer's hazard class.
 
 ## Features
 

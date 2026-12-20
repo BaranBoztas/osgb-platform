@@ -11,7 +11,7 @@ Every error response is ProblemDetails (`application/problem+json`).
 | 400 | The request itself is invalid: malformed JSON, a value of the wrong type, a missing or out-of-range field. |
 | 404 | The address points to no record (unknown id in the path, unknown route). |
 | 409 | The request conflicts with the current state: a duplicate unique value, or a stale `version`. |
-| 422 | The request is well-formed but breaks a business rule that needs stored data (e.g. the employee in the body does not exist or is inactive). |
+| 422 | The request is well-formed but breaks a business rule that needs stored data (e.g. the employee in the body does not exist, is inactive, or has no valid certificate for the role or for the customer's hazard class). |
 
 - Validation errors carry an `errors` object: property name → messages. A binding error on the Minimal API endpoints (`/employees`) has no `errors` field.
 - Checks run in this order: 400 → 404 → 422.
