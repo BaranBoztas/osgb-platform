@@ -1,5 +1,7 @@
 # OSGB Platform
 
+[![CI](https://github.com/BaranBoztas/osgb-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/BaranBoztas/osgb-platform/actions/workflows/ci.yml)
+
 A backend API for occupational health and safety (OHS) service companies in Turkey: it tracks client companies, staff and the validity of their certificates, service contracts, and assignments of staff to contracts.
 It is a portfolio project built with ASP.NET Core and SQL Server; all data is synthetic.
 
@@ -27,6 +29,8 @@ It is a portfolio project built with ASP.NET Core and SQL Server; all data is sy
 - FluentValidation
 - API versioning (`/api/v1/...`)
 - OpenAPI + Scalar
+- xUnit, Testcontainers
+- GitHub Actions
 
 ## Technical highlights
 
@@ -69,6 +73,14 @@ dotnet ef database update --project OsgbPlatform.Api
 
 Migrations are not applied at startup; `database update` applies them.
 
+## Tests
+
+```
+dotnet test
+```
+
+Unit tests cover the certificate rules and request validation. Integration tests call the API against a real SQL Server that runs in a container, so Docker must be running. They do not use the development database. Every push to `main` and every pull request runs the build and the tests on GitHub Actions.
+
 ## Project structure
 
 ```
@@ -85,6 +97,10 @@ OsgbPlatform.Api/
   Exceptions/         Application-specific exceptions
   ExceptionHandlers/  Turn exceptions into ProblemDetails responses
   OsgbPlatform.Api.http  Sample requests
+OsgbPlatform.Tests/
+  Unit/               Business rules and validators
+  Integration/        API tests against SQL Server in a container
+.github/workflows/    CI: build and test
 docs/
   api-conventions.md  Errors, versioning, paging, concurrent updates, reports
 ```
@@ -113,9 +129,9 @@ Status codes, paging and report rules: [docs/api-conventions.md](docs/api-conven
 - [ ] Clean Architecture (Domain, Application, Infrastructure, Api)
 - [ ] Business rules in the domain (certificate class vs. hazard class)
 - [ ] JWT authentication and roles
-- [ ] Unit and integration tests
+- [x] Unit and integration tests
 - [ ] Structured logging and health checks
 - [ ] Docker and docker-compose
-- [ ] CI with GitHub Actions
+- [x] CI with GitHub Actions
 - [ ] React + TypeScript front end
 - [ ] Cloud deployment
