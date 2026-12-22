@@ -31,6 +31,7 @@ It is a portfolio project built with ASP.NET Core and SQL Server; all data is sy
 - FluentValidation
 - API versioning (`/api/v1/...`)
 - OpenAPI + Scalar
+- React 19, TypeScript, Vite, React Router (`frontend/`); API types generated from the OpenAPI document
 - xUnit, Testcontainers
 - GitHub Actions
 
@@ -46,7 +47,7 @@ It is a portfolio project built with ASP.NET Core and SQL Server; all data is sy
 
 ## Getting started
 
-Prerequisites: .NET 10 SDK; SQL Server Express or another SQL Server instance.
+Prerequisites: .NET 10 SDK; SQL Server Express or another SQL Server instance; Node.js 24 for the front end.
 
 From the repository root:
 
@@ -74,6 +75,27 @@ In Development, the application creates `manager@osgb.example` and `staff@osgb.e
 Then open `http://localhost:5083/scalar`, call `POST /api/v1/auth/login` and use the returned `accessToken` as the bearer token. Sample requests are in `OsgbPlatform.Api/OsgbPlatform.Api.http`; in Visual Studio, select the `dev` environment so that the login requests read the passwords from user secrets.
 
 The default connection string is in `OsgbPlatform.Api/appsettings.Development.json` (`.\SQLEXPRESS`, Windows authentication). For another server, instead of editing that file, set the `ConnectionStrings__Osgb` environment variable or the `ConnectionStrings:Osgb` user secret.
+
+### Front end
+
+While the API runs with the `http` profile:
+
+```
+cd frontend
+npm ci
+npm run dev
+```
+
+Open `http://localhost:5173` and sign in with one of the demo users. The API accepts browser requests only from this address.
+
+The API address is `VITE_API_URL`; for development it is in `frontend/.env.development`. A production build does not read that file: copy `.env.example` to `.env.local` once (not committed), then:
+
+```
+npm run build
+npm run preview
+```
+
+After a change in the API's request or response shapes, regenerate the types while the API is running: `npm run gen:api`.
 
 ### Reset the database
 
@@ -119,7 +141,11 @@ OsgbPlatform.Api/
 OsgbPlatform.Tests/
   Unit/               Business rules and validators
   Integration/        API tests against SQL Server in a container
-.github/workflows/    CI: build and test
+frontend/
+  src/api/            API client and generated types
+  src/auth/           Session, signed-in user, protected pages
+  src/pages/          Pages
+.github/workflows/    CI: build and test, front end lint and build
 docs/
   api-conventions.md  Errors, authentication, versioning, paging, concurrent updates, reports
 ```
