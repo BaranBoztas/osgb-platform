@@ -9,12 +9,23 @@ Every error response is ProblemDetails (`application/problem+json`).
 | Code | When |
 |---|---|
 | 400 | The request itself is invalid: malformed JSON, a value of the wrong type, a missing or out-of-range field. |
+| 401 | The access token is missing, invalid or expired; or the login failed. |
+| 403 | The token is valid, but the user's role does not allow the request. |
 | 404 | The address points to no record (unknown id in the path, unknown route). |
 | 409 | The request conflicts with the current state: a duplicate unique value, or a stale `version`. |
 | 422 | The request is well-formed but breaks a business rule that needs stored data (e.g. the employee in the body does not exist, is inactive, or has no valid certificate for the role or for the customer's hazard class). |
 
 - Validation errors carry an `errors` object: property name → messages. A binding error on the Minimal API endpoints (`/employees`) has no `errors` field.
-- Checks run in this order: 400 → 404 → 422.
+- Checks run in this order: 401 → 403 → 400 → 404 → 422.
+- An unknown route is 404 even without a token.
+
+## Authentication
+
+- Every endpoint needs `Authorization: Bearer <access token>`, except `POST /auth/login`.
+- `POST /auth/login` takes an email and a password and returns `accessToken` and `expiresAt`. `GET /auth/me` returns the signed-in user.
+- An unknown email, a wrong password and a locked account get the same 401. Five failed attempts lock an account for 5 minutes.
+- Each user has one role. `Manager` reads and writes; `Staff` only reads: every `POST` and `PATCH` except login is 403.
+- A token is valid for 60 minutes. There is no refresh token: sign in again when it expires. A role change takes effect with the next token.
 
 ## Versioning
 

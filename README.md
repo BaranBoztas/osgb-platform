@@ -19,6 +19,7 @@ It is a portfolio project built with ASP.NET Core and SQL Server; all data is sy
 - **Certificates:** list an employee's certificates, add a certificate, get one, update its validity date.
 - **Contracts:** create a contract for a customer, list a customer's contracts, get contract details with its assignments, update the monthly fee and end date.
 - **Assignments:** assign an employee to a contract, get one.
+- **Authentication:** sign in with email and password, get the signed-in user. Managers read and write; staff only read.
 - **Reports:** certificates that have expired or expire within N days; workload of each professional on active contracts, ranked.
 
 ## Tech stack
@@ -26,6 +27,7 @@ It is a portfolio project built with ASP.NET Core and SQL Server; all data is sy
 - .NET 10, ASP.NET Core Web API (controllers + one Minimal API group)
 - EF Core 10, SQL Server
 - Dapper
+- ASP.NET Core Identity (user store, password hashing, lockout), JWT bearer authentication
 - FluentValidation
 - API versioning (`/api/v1/...`)
 - OpenAPI + Scalar
@@ -34,7 +36,8 @@ It is a portfolio project built with ASP.NET Core and SQL Server; all data is sy
 
 ## Technical highlights
 
-- Errors in many shapes → one format: ProblemDetails (`application/problem+json`) through `IExceptionHandler`, with a clear status code policy: 400 invalid request, 404 not found, 409 conflict with the current state, 422 business rule violation.
+- Errors in many shapes → one format: ProblemDetails (`application/problem+json`) through `IExceptionHandler`, with a clear status code policy: 400 invalid request, 401 not signed in, 403 role not allowed, 404 not found, 409 conflict with the current state, 422 business rule violation.
+- An endpoint left open by mistake → every API endpoint requires a token by default and only login opts out; write endpoints also require the `Manager` role.
 - Two users editing the same contract → optimistic concurrency with `rowversion`; an update based on an old version gets 409 instead of silently overwriting.
 - Duplicate tax numbers, even from two simultaneous requests → a unique index in the database; the second request gets 409.
 - Over-fetching and large lists → DTO projections, and filtering, counting and paging done in the database.
@@ -50,12 +53,27 @@ From the repository root:
 ```
 dotnet tool restore
 dotnet ef database update --project OsgbPlatform.Api
+```
+
+Set the token signing key and the demo users' passwords as user secrets; they are not stored in the repository. In PowerShell:
+
+```
+dotnet user-secrets set "Jwt:Key" ([guid]::NewGuid().ToString("N") + [guid]::NewGuid().ToString("N")) --project OsgbPlatform.Api
+dotnet user-secrets set "DemoUsers:ManagerPassword" '<password>' --project OsgbPlatform.Api
+dotnet user-secrets set "DemoUsers:StaffPassword" '<password>' --project OsgbPlatform.Api
+```
+
+The key must be at least 32 bytes. Passwords need at least 10 characters, with upper and lower case letters, a digit and a symbol.
+
+```
 dotnet run --project OsgbPlatform.Api --launch-profile http
 ```
 
-Then open `http://localhost:5083/scalar` to explore and call the API. Sample requests are in `OsgbPlatform.Api/OsgbPlatform.Api.http`.
+In Development, the application creates `manager@osgb.example` and `staff@osgb.example` with these passwords at startup if they do not exist.
 
-The default connection string is in `OsgbPlatform.Api/appsettings.Development.json` (`.\SQLEXPRESS`, Windows authentication). For another server, instead of editing that file, set the `ConnectionStrings__Osgb` environment variable (or use user secrets after `dotnet user-secrets init --project OsgbPlatform.Api`).
+Then open `http://localhost:5083/scalar`, call `POST /api/v1/auth/login` and use the returned `accessToken` as the bearer token. Sample requests are in `OsgbPlatform.Api/OsgbPlatform.Api.http`; in Visual Studio, select the `dev` environment so that the login requests read the passwords from user secrets.
+
+The default connection string is in `OsgbPlatform.Api/appsettings.Development.json` (`.\SQLEXPRESS`, Windows authentication). For another server, instead of editing that file, set the `ConnectionStrings__Osgb` environment variable or the `ConnectionStrings:Osgb` user secret.
 
 ### Reset the database
 
@@ -79,13 +97,14 @@ Migrations are not applied at startup; `database update` applies them.
 dotnet test
 ```
 
-Unit tests cover the certificate rules and request validation. Integration tests call the API against a real SQL Server that runs in a container, so Docker must be running. They do not use the development database. Every push to `main` and every pull request runs the build and the tests on GitHub Actions.
+Unit tests cover the certificate rules, request validation and the JWT settings. Integration tests, including login, token validation and role checks, call the API against a real SQL Server that runs in a container, so Docker must be running. They do not use the development database. Every push to `main` and every pull request runs the build and the tests on GitHub Actions.
 
 ## Project structure
 
 ```
 OsgbPlatform.Api/
   Controllers/        HTTP endpoints (controllers)
+  Auth/               Users, roles, JWT settings and tokens, demo users
   Endpoints/          Minimal API endpoints (employees)
   Data/               DbContext, table configurations, migrations, sample data
   Models/             Entities and enums
@@ -102,13 +121,17 @@ OsgbPlatform.Tests/
   Integration/        API tests against SQL Server in a container
 .github/workflows/    CI: build and test
 docs/
-  api-conventions.md  Errors, versioning, paging, concurrent updates, reports
+  api-conventions.md  Errors, authentication, versioning, paging, concurrent updates, reports
 ```
 
 ## API
 
+Every endpoint except login needs a token; `POST` and `PATCH` also need the `Manager` role.
+
 | Resource | Methods | Path |
 |---|---|---|
+| Auth | POST | `/api/v1/auth/login` |
+| | GET | `/api/v1/auth/me` |
 | Customers | GET, POST | `/api/v1/customers` |
 | | GET | `/api/v1/customers/{id}` |
 | Employees | GET | `/api/v1/employees` |
@@ -122,13 +145,13 @@ docs/
 | Reports | GET | `/api/v1/reports/expiring-certificates` |
 | | GET | `/api/v1/reports/professional-workload` |
 
-Status codes, paging and report rules: [docs/api-conventions.md](docs/api-conventions.md). The full endpoint list is in `/scalar` while the application runs.
+Status codes, authentication, paging and report rules: [docs/api-conventions.md](docs/api-conventions.md). The full endpoint list is in `/scalar` while the application runs.
 
 ## Roadmap
 
 - [ ] Clean Architecture (Domain, Application, Infrastructure, Api)
 - [ ] Business rules in the domain (certificate class vs. hazard class)
-- [ ] JWT authentication and roles
+- [x] JWT authentication and roles
 - [x] Unit and integration tests
 - [ ] Structured logging and health checks
 - [ ] Docker and docker-compose
