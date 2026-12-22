@@ -1,12 +1,15 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Security.Cryptography;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using OsgbPlatform.Api.Auth;
 using OsgbPlatform.Api.Data;
 using OsgbPlatform.Api.Models;
 using Testcontainers.MsSql;
@@ -28,6 +31,9 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     private readonly MsSqlContainer _database = new MsSqlBuilder("mcr.microsoft.com/mssql/server:2025-latest").Build();
 
     public string ConnectionString { get; private set; } = "";
+
+    // New for every run, so no signing key is stored in the repository.
+    public string JwtKey { get; } = Convert.ToBase64String(RandomNumberGenerator.GetBytes(48));
 
     public async Task InitializeAsync()
     {
@@ -52,6 +58,10 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     {
         // Program.cs reads the connection string before Build(), so ConfigureAppConfiguration would be too late.
         builder.UseSetting("ConnectionStrings:Osgb", ConnectionString);
+        builder.UseSetting("Jwt:Key", JwtKey);
+
+        // Not Development: the developer's user secrets and the demo user setup stay out of the tests.
+        builder.UseEnvironment("Testing");
 
         builder.ConfigureTestServices(services =>
         {
@@ -70,6 +80,22 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     {
         await using var scope = Services.CreateAsyncScope();
         return await action(scope.ServiceProvider.GetRequiredService<OsgbDbContext>());
+    }
+
+    // Returns the email and a random password that meets the password rules.
+    public async Task<(string Email, string Password)> CreateUserAsync(UserRole role)
+    {
+        var email = $"user-{Guid.NewGuid():N}@osgb.example";
+        var password = $"Aa1!{Convert.ToHexString(RandomNumberGenerator.GetBytes(12))}";
+
+        await using var scope = Services.CreateAsyncScope();
+        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
+        var result = await userManager.CreateAsync(
+            new AppUser { UserName = email, Email = email, FullName = "Test User", Role = role },
+            password);
+
+        Assert.True(result.Succeeded, string.Join(" ", result.Errors.Select(e => e.Description)));
+        return (email, password);
     }
 
     public static string NewTaxNumber() => $"9{Interlocked.Increment(ref _taxNumberCounter):D9}";

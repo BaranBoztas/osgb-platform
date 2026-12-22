@@ -1,9 +1,12 @@
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using OsgbPlatform.Api.Auth;
 using OsgbPlatform.Api.Models;
 
 namespace OsgbPlatform.Api.Data
 {
-    public class OsgbDbContext : DbContext
+    // User tables only: one role per user is a column on AppUser, so no role tables.
+    public class OsgbDbContext : IdentityUserContext<AppUser, int>
     {
         public OsgbDbContext(DbContextOptions<OsgbDbContext> options) : base(options)
         {
@@ -17,6 +20,9 @@ namespace OsgbPlatform.Api.Data
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            // Identity's table mapping first, so the configurations below can refine it.
+            base.OnModelCreating(modelBuilder);
+
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(OsgbDbContext).Assembly);
         }
     }

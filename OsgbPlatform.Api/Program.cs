@@ -1,7 +1,12 @@
+using System.Text;
 using System.Text.Json.Serialization;
 using Asp.Versioning;
 using FluentValidation;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.Tokens;
+using OsgbPlatform.Api.Auth;
 using OsgbPlatform.Api.Data;
 using OsgbPlatform.Api.Dtos;
 using OsgbPlatform.Api.Endpoints;
@@ -40,6 +45,7 @@ builder.Services.AddScoped<ICertificateService, CertificateService>();
 builder.Services.AddScoped<IContractService, ContractService>();
 builder.Services.AddScoped<IAssignmentService, AssignmentService>();
 builder.Services.AddScoped<IReportQueries, ReportQueries>();
+builder.Services.AddScoped<IAuthService, AuthService>();
 
 builder.Services.AddSingleton(TimeProvider.System);
 
@@ -51,6 +57,47 @@ builder.Services.AddScoped<IValidator<ExpiringCertificatesQuery>, ExpiringCertif
 builder.Services.AddScoped<IValidator<CreateContractRequest>, CreateContractRequestValidator>();
 builder.Services.AddScoped<IValidator<CreateAssignmentRequest>, CreateAssignmentRequestValidator>();
 builder.Services.AddScoped<IValidator<UpdateContractRequest>, UpdateContractRequestValidator>();
+builder.Services.AddScoped<IValidator<LoginRequest>, LoginRequestValidator>();
+
+builder.Services.AddIdentityCore<AppUser>(options =>
+    {
+        options.User.RequireUniqueEmail = true;
+        options.Password.RequiredLength = 10;
+        options.Lockout.MaxFailedAccessAttempts = 5;
+        options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+    })
+    .AddEntityFrameworkStores<OsgbDbContext>();
+
+// Fail at startup with a readable message if the key is missing or too short.
+builder.Services.AddSingleton<IValidateOptions<JwtOptions>, JwtOptionsValidator>();
+builder.Services.AddOptions<JwtOptions>()
+    .BindConfiguration(JwtOptions.SectionName)
+    .ValidateOnStart();
+builder.Services.AddSingleton<JwtTokenService>();
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
+// Read from JwtOptions when first needed, not here: configuration added later (tests) still applies.
+builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
+    .Configure<IOptions<JwtOptions>>((options, jwtOptions) =>
+    {
+        var jwt = jwtOptions.Value;
+        // Keep claim names as issued ("sub", "role") instead of mapping them to long URIs.
+        options.MapInboundClaims = false;
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = jwt.Issuer,
+            ValidateAudience = true,
+            ValidAudience = jwt.Audience,
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Key)),
+            ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.FromSeconds(30),
+            NameClaimType = AuthClaims.Name,
+            RoleClaimType = AuthClaims.Role
+        };
+    });
 
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ConflictExceptionHandler>();
@@ -82,6 +129,11 @@ builder.Services.AddCors(options => options.AddPolicy(FrontendCorsPolicy, policy
 
 var app = builder.Build();
 
+if (app.Environment.IsDevelopment())
+{
+    await DemoUsers.EnsureCreatedAsync(app);
+}
+
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 
@@ -96,6 +148,7 @@ app.UseHttpsRedirection();
 // Before authorization: preflight requests are answered here.
 app.UseCors(FrontendCorsPolicy);
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
