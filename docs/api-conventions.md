@@ -15,7 +15,7 @@ Every error response is ProblemDetails (`application/problem+json`).
 | 409 | The request conflicts with the current state: a duplicate unique value, or a stale `version`. |
 | 422 | The request is well-formed but breaks a business rule that needs stored data (e.g. the employee in the body does not exist, is inactive, or has no valid certificate for the role or for the customer's hazard class). |
 
-- Validation errors carry an `errors` object: property name → messages. A binding error on the Minimal API endpoints (`/employees`) has no `errors` field.
+- Validation errors carry an `errors` object: field name as in the JSON body or the query string (`taxNumber`) → messages. A binding error on the Minimal API endpoints (`/employees`) has no `errors` field.
 - Checks run in this order: 401 → 403 → 400 → 404 → 422.
 - An unknown route is 404 even without a token.
 

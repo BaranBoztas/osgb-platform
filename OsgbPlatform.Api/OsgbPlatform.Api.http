@@ -220,7 +220,7 @@ Content-Type: application/json
   "employeeCount": 10
 }
 
-### Customers: create with every field invalid -> 400, errors for Name, TaxNumber, HazardClass, EmployeeCount
+### Customers: create with every field invalid -> 400, errors for name, taxNumber, hazardClass, employeeCount
 POST {{OsgbPlatform.Api_HostAddress}}/api/v1/customers
 Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Content-Type: application/json
@@ -335,7 +335,7 @@ GET {{OsgbPlatform.Api_HostAddress}}/api/v1/employees/1/certificates
 Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
-### Certificates: physician certificate with a class -> 400, errors.Class
+### Certificates: physician certificate with a class -> 400, errors.class
 POST {{OsgbPlatform.Api_HostAddress}}/api/v1/employees/2/certificates
 Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Content-Type: application/json
@@ -347,7 +347,7 @@ Content-Type: application/json
   "validUntil": "2029-01-31"
 }
 
-### Certificates: specialist certificate without a class -> 400, errors.Class
+### Certificates: specialist certificate without a class -> 400, errors.class
 POST {{OsgbPlatform.Api_HostAddress}}/api/v1/employees/1/certificates
 Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Content-Type: application/json

@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using Asp.Versioning;
 using FluentValidation;
@@ -21,11 +22,18 @@ var builder = WebApplication.CreateBuilder(args);
 // Keep validation messages in English regardless of the machine's culture.
 ValidatorOptions.Global.LanguageManager.Enabled = false;
 
+// Strict: numbers are only JSON numbers, so the OpenAPI document does not describe them as "integer or string".
 builder.Services.AddControllers().AddJsonOptions(options =>
-    options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false)));
+{
+    options.JsonSerializerOptions.NumberHandling = JsonNumberHandling.Strict;
+    options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false));
+});
 // Minimal API and the OpenAPI document do not read the MVC JSON options.
 builder.Services.ConfigureHttpJsonOptions(options =>
-    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false)));
+{
+    options.SerializerOptions.NumberHandling = JsonNumberHandling.Strict;
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false));
+});
 // Minimal API binding failures return 400 in every environment instead of throwing (500).
 builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = false);
 
@@ -99,7 +107,18 @@ builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationSc
         };
     });
 
-builder.Services.AddProblemDetails();
+builder.Services.AddProblemDetails(options => options.CustomizeProblemDetails = context =>
+{
+    // Validators report "TaxNumber", the JSON reader "$.taxNumber"; clients get the JSON field name for both.
+    if (context.ProblemDetails is HttpValidationProblemDetails problem)
+    {
+        problem.Errors = problem.Errors
+            .GroupBy(
+                error => JsonNamingPolicy.CamelCase.ConvertName(error.Key.StartsWith("$.") ? error.Key[2..] : error.Key),
+                error => error.Value)
+            .ToDictionary(group => group.Key, group => group.SelectMany(messages => messages).ToArray());
+    }
+});
 builder.Services.AddExceptionHandler<ConflictExceptionHandler>();
 builder.Services.AddExceptionHandler<UnprocessableEntityExceptionHandler>();
 
