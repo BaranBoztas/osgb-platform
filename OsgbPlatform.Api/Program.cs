@@ -115,7 +115,7 @@ builder.Services.AddApiVersioning(options =>
         options.GroupNameFormat = "'v'VVV";
         options.SubstituteApiVersionInUrl = true;
     })
-    .AddOpenApi();
+    .AddOpenApi(options => options.Document.AddDocumentTransformer<BearerSecurityTransformer>());
 
 const string FrontendCorsPolicy = "Frontend";
 // Missing or empty section -> no origin is allowed.
@@ -123,8 +123,8 @@ var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get
 builder.Services.AddCors(options => options.AddPolicy(FrontendCorsPolicy, policy => policy
     // Exact origins only (scheme://host:port, no trailing slash).
     .WithOrigins(allowedOrigins)
-    .WithMethods("GET", "POST", "PUT", "PATCH", "DELETE")
-    .WithHeaders("Content-Type")
+    .WithMethods("GET", "POST", "PATCH")
+    .WithHeaders("Authorization", "Content-Type")
     .WithExposedHeaders("Location")));
 
 var app = builder.Build();
@@ -151,7 +151,8 @@ app.UseCors(FrontendCorsPolicy);
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapControllers();
+// Every controller needs a token unless an action opts out with [AllowAnonymous].
+app.MapControllers().RequireAuthorization();
 app.MapEmployeeEndpoints();
 
 app.Run();

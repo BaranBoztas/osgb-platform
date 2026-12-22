@@ -1,6 +1,8 @@
 using Asp.Versioning;
 using FluentValidation;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using OsgbPlatform.Api.Auth;
 using OsgbPlatform.Api.Dtos;
 using OsgbPlatform.Api.Services;
 
@@ -20,10 +22,13 @@ namespace OsgbPlatform.Api.Controllers
             _createValidator = createValidator;
         }
 
+        [Authorize(Roles = nameof(UserRole.Manager))]
         [HttpPost("contracts/{contractId:int}/assignments")]
         [EndpointSummary("Assign an employee to a contract")]
         [ProducesResponseType<AssignmentResponse>(StatusCodes.Status201Created, "application/json")]
         [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
+        [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, "application/problem+json")]
+        [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, "application/problem+json")]
         [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
         [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity, "application/problem+json")]
         public async Task<ActionResult<AssignmentResponse>> Create(int contractId, CreateAssignmentRequest request, CancellationToken cancellationToken)
@@ -53,6 +58,7 @@ namespace OsgbPlatform.Api.Controllers
         [HttpGet("assignments/{id:int}")]
         [EndpointSummary("Get an assignment by id")]
         [ProducesResponseType<AssignmentResponse>(StatusCodes.Status200OK, "application/json")]
+        [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, "application/problem+json")]
         [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
         public async Task<ActionResult<AssignmentResponse>> GetById(int id, CancellationToken cancellationToken)
         {

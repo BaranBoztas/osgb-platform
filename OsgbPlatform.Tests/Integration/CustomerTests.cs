@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.EntityFrameworkCore;
+using OsgbPlatform.Api.Auth;
 using OsgbPlatform.Api.Dtos;
 using OsgbPlatform.Api.Models;
 
@@ -15,7 +16,7 @@ public class CustomerTests
     public CustomerTests(ApiFactory factory)
     {
         _factory = factory;
-        _client = factory.CreateClient();
+        _client = factory.CreateClient(UserRole.Manager);
     }
 
     private static CreateCustomerRequest NewRequest(string taxNumber) =>

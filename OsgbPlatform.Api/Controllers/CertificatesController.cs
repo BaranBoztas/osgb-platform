@@ -1,6 +1,8 @@
 using Asp.Versioning;
 using FluentValidation;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using OsgbPlatform.Api.Auth;
 using OsgbPlatform.Api.Dtos;
 using OsgbPlatform.Api.Services;
 
@@ -29,6 +31,7 @@ namespace OsgbPlatform.Api.Controllers
         [HttpGet("employees/{employeeId:int}/certificates")]
         [EndpointSummary("List the certificates of an employee")]
         [ProducesResponseType<List<CertificateResponse>>(StatusCodes.Status200OK, "application/json")]
+        [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, "application/problem+json")]
         [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
         public async Task<ActionResult<List<CertificateResponse>>> GetByEmployee(int employeeId, CancellationToken cancellationToken)
         {
@@ -42,10 +45,13 @@ namespace OsgbPlatform.Api.Controllers
             return Ok(certificates);
         }
 
+        [Authorize(Roles = nameof(UserRole.Manager))]
         [HttpPost("employees/{employeeId:int}/certificates")]
         [EndpointSummary("Add a certificate to an employee")]
         [ProducesResponseType<CertificateResponse>(StatusCodes.Status201Created, "application/json")]
         [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
+        [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, "application/problem+json")]
+        [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, "application/problem+json")]
         [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
         public async Task<ActionResult<CertificateResponse>> Create(int employeeId, CreateCertificateRequest request, CancellationToken cancellationToken)
         {
@@ -74,6 +80,7 @@ namespace OsgbPlatform.Api.Controllers
         [HttpGet("certificates/{id:int}")]
         [EndpointSummary("Get a certificate by id")]
         [ProducesResponseType<CertificateResponse>(StatusCodes.Status200OK, "application/json")]
+        [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, "application/problem+json")]
         [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
         public async Task<ActionResult<CertificateResponse>> GetById(int id, CancellationToken cancellationToken)
         {
@@ -87,10 +94,13 @@ namespace OsgbPlatform.Api.Controllers
             return Ok(certificate);
         }
 
+        [Authorize(Roles = nameof(UserRole.Manager))]
         [HttpPatch("certificates/{id:int}")]
         [EndpointSummary("Update the validity date of a certificate")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
+        [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, "application/problem+json")]
+        [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, "application/problem+json")]
         [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
         public async Task<IActionResult> UpdateValidity(int id, UpdateCertificateValidityRequest request, CancellationToken cancellationToken)
         {

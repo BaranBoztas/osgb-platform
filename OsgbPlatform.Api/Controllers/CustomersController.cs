@@ -1,6 +1,8 @@
 using Asp.Versioning;
 using FluentValidation;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using OsgbPlatform.Api.Auth;
 using OsgbPlatform.Api.Dtos;
 using OsgbPlatform.Api.Models;
 using OsgbPlatform.Api.Services;
@@ -32,6 +34,7 @@ namespace OsgbPlatform.Api.Controllers
         [EndpointSummary("List customers one page at a time, optionally filtered by hazard class")]
         [ProducesResponseType<PagedResponse<CustomerResponse>>(StatusCodes.Status200OK, "application/json")]
         [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
+        [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, "application/problem+json")]
         public async Task<ActionResult<PagedResponse<CustomerResponse>>> GetAll(
             HazardClass? hazardClass,
             CancellationToken cancellationToken,
@@ -57,6 +60,7 @@ namespace OsgbPlatform.Api.Controllers
         [HttpGet("{id:int}")]
         [EndpointSummary("Get a customer by id")]
         [ProducesResponseType<CustomerResponse>(StatusCodes.Status200OK, "application/json")]
+        [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, "application/problem+json")]
         [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
         public async Task<ActionResult<CustomerResponse>> GetById(int id, CancellationToken cancellationToken)
         {
@@ -70,10 +74,13 @@ namespace OsgbPlatform.Api.Controllers
             return Ok(customer);
         }
 
+        [Authorize(Roles = nameof(UserRole.Manager))]
         [HttpPost]
         [EndpointSummary("Create a customer")]
         [ProducesResponseType<CustomerResponse>(StatusCodes.Status201Created, "application/json")]
         [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
+        [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, "application/problem+json")]
+        [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, "application/problem+json")]
         [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict, "application/problem+json")]
         public async Task<ActionResult<CustomerResponse>> Create(CreateCustomerRequest request, CancellationToken cancellationToken)
         {

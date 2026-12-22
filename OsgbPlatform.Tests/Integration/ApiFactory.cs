@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
@@ -80,6 +81,17 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     {
         await using var scope = Services.CreateAsyncScope();
         return await action(scope.ServiceProvider.GetRequiredService<OsgbDbContext>());
+    }
+
+    // The token comes from the app's own service; the user is not stored in the database.
+    public HttpClient CreateClient(UserRole role)
+    {
+        var user = new AppUser { Id = 1, Email = "test@osgb.example", FullName = "Test User", Role = role };
+        var (token, _) = Services.GetRequiredService<JwtTokenService>().CreateToken(user);
+
+        var client = CreateClient();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        return client;
     }
 
     // Returns the email and a random password that meets the password rules.

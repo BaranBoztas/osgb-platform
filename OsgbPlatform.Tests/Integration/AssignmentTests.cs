@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Mvc;
+using OsgbPlatform.Api.Auth;
 using OsgbPlatform.Api.Dtos;
 using OsgbPlatform.Api.Models;
 
@@ -15,7 +16,7 @@ public class AssignmentTests
     public AssignmentTests(ApiFactory factory)
     {
         _factory = factory;
-        _client = factory.CreateClient();
+        _client = factory.CreateClient(UserRole.Manager);
     }
 
     private Task<HttpResponseMessage> AssignAsync(int contractId, int employeeId, AssignmentRole role) =>

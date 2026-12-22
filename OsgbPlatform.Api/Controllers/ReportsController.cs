@@ -30,6 +30,7 @@ namespace OsgbPlatform.Api.Controllers
         [EndpointSummary("Certificates that expire within the given number of days, expired ones included")]
         [ProducesResponseType<IReadOnlyList<ExpiringCertificateResponse>>(StatusCodes.Status200OK, "application/json")]
         [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
+        [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, "application/problem+json")]
         public async Task<ActionResult<IReadOnlyList<ExpiringCertificateResponse>>> GetExpiringCertificates(
             CancellationToken cancellationToken,
             int withinDays = ExpiringCertificatesQuery.DefaultWithinDays)
@@ -53,6 +54,7 @@ namespace OsgbPlatform.Api.Controllers
         [HttpGet("professional-workload")]
         [EndpointSummary("Active contracts and customers per employee, ranked by contract count")]
         [ProducesResponseType<IReadOnlyList<ProfessionalWorkloadResponse>>(StatusCodes.Status200OK, "application/json")]
+        [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, "application/problem+json")]
         public async Task<ActionResult<IReadOnlyList<ProfessionalWorkloadResponse>>> GetProfessionalWorkload(CancellationToken cancellationToken)
         {
             // Ok(): ActionResult<T> has no implicit conversion from an interface type.

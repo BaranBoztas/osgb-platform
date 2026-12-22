@@ -12,7 +12,9 @@ namespace OsgbPlatform.Api.Endpoints
             var group = app.NewVersionedApi("Employees")
                 .MapGroup("/api/v{version:apiVersion}/employees")
                 .HasApiVersion(1.0)
-                .WithTags("Employees");
+                .WithTags("Employees")
+                .RequireAuthorization()
+                .ProducesProblem(StatusCodes.Status401Unauthorized);
 
             group.MapGet("/", async Task<Results<Ok<PagedResponse<EmployeeResponse>>, ValidationProblem>> (
                 bool? isActive,

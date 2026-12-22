@@ -1,6 +1,8 @@
 using Asp.Versioning;
 using FluentValidation;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using OsgbPlatform.Api.Auth;
 using OsgbPlatform.Api.Dtos;
 using OsgbPlatform.Api.Services;
 
@@ -25,10 +27,13 @@ namespace OsgbPlatform.Api.Controllers
             _updateValidator = updateValidator;
         }
 
+        [Authorize(Roles = nameof(UserRole.Manager))]
         [HttpPost("customers/{customerId:int}/contracts")]
         [EndpointSummary("Create a contract for a customer (as Draft)")]
         [ProducesResponseType<ContractResponse>(StatusCodes.Status201Created, "application/json")]
         [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
+        [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, "application/problem+json")]
+        [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, "application/problem+json")]
         [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
         public async Task<ActionResult<ContractResponse>> Create(int customerId, CreateContractRequest request, CancellationToken cancellationToken)
         {
@@ -57,6 +62,7 @@ namespace OsgbPlatform.Api.Controllers
         [HttpGet("customers/{customerId:int}/contracts")]
         [EndpointSummary("List the contracts of a customer")]
         [ProducesResponseType<List<ContractResponse>>(StatusCodes.Status200OK, "application/json")]
+        [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, "application/problem+json")]
         [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
         public async Task<ActionResult<List<ContractResponse>>> GetByCustomer(int customerId, CancellationToken cancellationToken)
         {
@@ -73,6 +79,7 @@ namespace OsgbPlatform.Api.Controllers
         [HttpGet("contracts/{id:int}")]
         [EndpointSummary("Get a contract with its customer name, assignments and version")]
         [ProducesResponseType<ContractDetailResponse>(StatusCodes.Status200OK, "application/json")]
+        [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, "application/problem+json")]
         [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
         public async Task<ActionResult<ContractDetailResponse>> GetById(int id, CancellationToken cancellationToken)
         {
@@ -86,10 +93,13 @@ namespace OsgbPlatform.Api.Controllers
             return Ok(contract);
         }
 
+        [Authorize(Roles = nameof(UserRole.Manager))]
         [HttpPatch("contracts/{id:int}")]
         [EndpointSummary("Update the monthly fee and end date of a contract (optimistic concurrency)")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
+        [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, "application/problem+json")]
+        [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, "application/problem+json")]
         [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
         [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict, "application/problem+json")]
         [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity, "application/problem+json")]

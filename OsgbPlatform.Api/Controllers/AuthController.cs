@@ -22,6 +22,7 @@ namespace OsgbPlatform.Api.Controllers
             _loginValidator = loginValidator;
         }
 
+        [AllowAnonymous]
         [HttpPost("login")]
         [EndpointSummary("Sign in with email and password and get an access token")]
         [ProducesResponseType<LoginResponse>(StatusCodes.Status200OK, "application/json")]
@@ -54,11 +55,10 @@ namespace OsgbPlatform.Api.Controllers
             return Ok(result);
         }
 
-        [Authorize]
         [HttpGet("me")]
         [EndpointSummary("Get the signed-in user")]
         [ProducesResponseType<CurrentUserResponse>(StatusCodes.Status200OK, "application/json")]
-        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, "application/problem+json")]
         public ActionResult<CurrentUserResponse> Me()
         {
             // From the token's claims: valid until the token expires, even if the stored user changes.

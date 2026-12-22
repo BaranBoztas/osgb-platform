@@ -2,56 +2,112 @@
 
 # Ids assume a freshly seeded database; a second run of the POSTs gives 409.
 
+# Passwords come from user secrets (README, Getting started): select the "dev" environment, then send both login requests first.
+
+### Auth: manager login -> 200, token used by the requests below
+# @name managerLogin
+POST {{OsgbPlatform.Api_HostAddress}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "manager@osgb.example",
+  "password": "{{ManagerPassword}}"
+}
+
+### Auth: staff login -> 200, token used by the requests below
+# @name staffLogin
+POST {{OsgbPlatform.Api_HostAddress}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "staff@osgb.example",
+  "password": "{{StaffPassword}}"
+}
+
+### Auth: without a token -> 401
+GET {{OsgbPlatform.Api_HostAddress}}/api/v1/customers
+Accept: application/json
+
+### Auth: staff can read -> 200
+GET {{OsgbPlatform.Api_HostAddress}}/api/v1/customers
+Authorization: Bearer {{staffLogin.response.body.$.accessToken}}
+Accept: application/json
+
+### Auth: staff cannot write -> 403
+POST {{OsgbPlatform.Api_HostAddress}}/api/v1/customers
+Authorization: Bearer {{staffLogin.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "name": "Yetkisiz Kayıt Ltd. Şti.",
+  "taxNumber": "1000000011",
+  "hazardClass": "LowHazard",
+  "employeeCount": 10
+}
+
 ### Customers: list -> 200
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/customers
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
 ### Customers: filter by hazard class -> 200
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/customers?hazardClass=Hazardous
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
 ### Customers: unknown hazard class -> 400
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/customers?hazardClass=Extreme
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
 ### Customers: second page of two -> 200, only Id 3, totalCount 3, totalPages 2
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/customers?page=2&pageSize=2
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
 ### Customers: filter and page -> 200, only Id 1, totalCount 1
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/customers?hazardClass=VeryHazardous&page=1&pageSize=2
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
 ### Customers: page 0 -> 400
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/customers?page=0
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
 ### Customers: pageSize over 100 -> 400
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/customers?pageSize=101
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
 ### Customers: page not a number -> 400
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/customers?page=abc
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
 ### Customers: page after the last one -> 200, items [], totalCount 3
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/customers?page=50
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
 ### Customers: largest page number -> 200, items []
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/customers?page=2147483647&pageSize=100
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
 ### Customers: get by id -> 200
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/customers/1
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
 ### Customers: unknown id -> 404
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/customers/999
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
 ### Customers: create -> 201 + Location, Id 4 (body id ignored)
 POST {{OsgbPlatform.Api_HostAddress}}/api/v1/customers
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -64,10 +120,12 @@ Content-Type: application/json
 
 ### Customers: get the new customer -> 200
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/customers/4
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
 ### Customers: duplicate tax number -> 409
 POST {{OsgbPlatform.Api_HostAddress}}/api/v1/customers
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -79,18 +137,22 @@ Content-Type: application/json
 
 ### Customers: lowercase hazard class in query -> 200
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/customers?hazardClass=hazardous
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
 ### Customers: hazard class as a number in query -> 200, Id 2 and 4
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/customers?hazardClass=2
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
 ### Customers: undefined hazard class number in query -> 400
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/customers?hazardClass=99
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
 ### Customers: create with unknown hazard class -> 400
 POST {{OsgbPlatform.Api_HostAddress}}/api/v1/customers
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -102,6 +164,7 @@ Content-Type: application/json
 
 ### Customers: create with undefined hazard class number -> 400
 POST {{OsgbPlatform.Api_HostAddress}}/api/v1/customers
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -113,6 +176,7 @@ Content-Type: application/json
 
 ### Customers: create with hazard class as a number -> 400
 POST {{OsgbPlatform.Api_HostAddress}}/api/v1/customers
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -124,6 +188,7 @@ Content-Type: application/json
 
 ### Customers: create with lowercase hazard class -> 201
 POST {{OsgbPlatform.Api_HostAddress}}/api/v1/customers
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -135,6 +200,7 @@ Content-Type: application/json
 
 ### Customers: create without hazard class -> 400
 POST {{OsgbPlatform.Api_HostAddress}}/api/v1/customers
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -145,6 +211,7 @@ Content-Type: application/json
 
 ### Customers: create without name -> 400
 POST {{OsgbPlatform.Api_HostAddress}}/api/v1/customers
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -155,6 +222,7 @@ Content-Type: application/json
 
 ### Customers: create with every field invalid -> 400, errors for Name, TaxNumber, HazardClass, EmployeeCount
 POST {{OsgbPlatform.Api_HostAddress}}/api/v1/customers
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -165,6 +233,7 @@ Content-Type: application/json
 
 ### Customers: tax number with letters -> 400
 POST {{OsgbPlatform.Api_HostAddress}}/api/v1/customers
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -176,66 +245,82 @@ Content-Type: application/json
 
 ### Employees: list -> 200
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/employees
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
 ### Employees: active only -> 200
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/employees?isActive=true
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
 ### Employees: inactive only -> 200
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/employees?isActive=false
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
 ### Employees: active, first page of two -> 200, Id 1 and 2, totalCount 5, totalPages 3
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/employees?isActive=true&page=1&pageSize=2
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
 ### Employees: page 0 -> 400
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/employees?page=0
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
 ### Employees: page not a number -> 400, no errors field
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/employees?page=abc
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
 ### Employees: isActive not a bool -> 400, no errors field
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/employees?isActive=abc
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
 ### Employees: get by id -> 200
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/employees/1
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
 ### Employees: unknown id -> 404
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/employees/999
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
 ### Certificates: of employee 1 -> 200, certificate 1
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/employees/1/certificates
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
 ### Certificates: of employee 4 -> 200, certificate 4
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/employees/4/certificates
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
 ### Certificates: of unknown employee -> 404
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/employees/999/certificates
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
 ### Certificates: get one with a class -> 200, class B
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/certificates/1
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
 ### Certificates: get one without a class -> 200, class null
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/certificates/2
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
 ### Certificates: unknown id -> 404
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/certificates/999
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
 ### Certificates: add a specialist certificate -> 201 + Location, Id 7
 POST {{OsgbPlatform.Api_HostAddress}}/api/v1/employees/1/certificates
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -247,10 +332,12 @@ Content-Type: application/json
 
 ### Certificates: employee 1 now has two -> 200
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/employees/1/certificates
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
 ### Certificates: physician certificate with a class -> 400, errors.Class
 POST {{OsgbPlatform.Api_HostAddress}}/api/v1/employees/2/certificates
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -262,6 +349,7 @@ Content-Type: application/json
 
 ### Certificates: specialist certificate without a class -> 400, errors.Class
 POST {{OsgbPlatform.Api_HostAddress}}/api/v1/employees/1/certificates
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -272,6 +360,7 @@ Content-Type: application/json
 
 ### Certificates: without type -> 400
 POST {{OsgbPlatform.Api_HostAddress}}/api/v1/employees/1/certificates
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -281,6 +370,7 @@ Content-Type: application/json
 
 ### Certificates: without validUntil -> 400
 POST {{OsgbPlatform.Api_HostAddress}}/api/v1/employees/2/certificates
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -290,6 +380,7 @@ Content-Type: application/json
 
 ### Certificates: date in another format -> 400
 POST {{OsgbPlatform.Api_HostAddress}}/api/v1/employees/2/certificates
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -300,6 +391,7 @@ Content-Type: application/json
 
 ### Certificates: unknown class -> 400
 POST {{OsgbPlatform.Api_HostAddress}}/api/v1/employees/1/certificates
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -311,6 +403,7 @@ Content-Type: application/json
 
 ### Certificates: valid body, unknown employee -> 404
 POST {{OsgbPlatform.Api_HostAddress}}/api/v1/employees/999/certificates
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -321,6 +414,7 @@ Content-Type: application/json
 
 ### Certificates: invalid body, unknown employee -> 400
 POST {{OsgbPlatform.Api_HostAddress}}/api/v1/employees/999/certificates
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -331,6 +425,7 @@ Content-Type: application/json
 
 ### Certificates: extra id and employeeId in body -> 201, ignored
 POST {{OsgbPlatform.Api_HostAddress}}/api/v1/employees/1/certificates
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -343,6 +438,7 @@ Content-Type: application/json
 
 ### Certificates: update validity date -> 204
 PATCH {{OsgbPlatform.Api_HostAddress}}/api/v1/certificates/2
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -351,10 +447,12 @@ Content-Type: application/json
 
 ### Certificates: read the change -> 200, validUntil 2030-12-31
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/certificates/2
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
 ### Certificates: same update again -> 204
 PATCH {{OsgbPlatform.Api_HostAddress}}/api/v1/certificates/2
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -363,6 +461,7 @@ Content-Type: application/json
 
 ### Certificates: update unknown id -> 404
 PATCH {{OsgbPlatform.Api_HostAddress}}/api/v1/certificates/999
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -371,12 +470,14 @@ Content-Type: application/json
 
 ### Certificates: update with empty body -> 400
 PATCH {{OsgbPlatform.Api_HostAddress}}/api/v1/certificates/2
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Content-Type: application/json
 
 {}
 
 ### Certificates: update with a non-date -> 400
 PATCH {{OsgbPlatform.Api_HostAddress}}/api/v1/certificates/2
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -385,10 +486,12 @@ Content-Type: application/json
 
 ### Reports: expiring certificates, default 30 days -> 200, certificates 4 and 6 (expired)
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/reports/expiring-certificates
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
 ### Certificates: certificate 2 valid until today + 10 days -> 204
 PATCH {{OsgbPlatform.Api_HostAddress}}/api/v1/certificates/2
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -397,26 +500,32 @@ Content-Type: application/json
 
 ### Reports: expiring certificates -> 200, certificates 4 and 6, then 2 (daysRemaining 10)
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/reports/expiring-certificates?withinDays=30
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
 ### Reports: withinDays 365 -> 200
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/reports/expiring-certificates?withinDays=365
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
 ### Reports: withinDays 0 -> 400
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/reports/expiring-certificates?withinDays=0
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
 ### Reports: withinDays 366 -> 400
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/reports/expiring-certificates?withinDays=366
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
 ### Reports: withinDays not a number -> 400
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/reports/expiring-certificates?withinDays=abc
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
 ### Contracts: create for customer 3 -> 201 + Location /contracts/4, status Draft
 POST {{OsgbPlatform.Api_HostAddress}}/api/v1/customers/3/contracts
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -427,6 +536,7 @@ Content-Type: application/json
 
 ### Contracts: monthlyFee 0 -> 400
 POST {{OsgbPlatform.Api_HostAddress}}/api/v1/customers/3/contracts
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -436,6 +546,7 @@ Content-Type: application/json
 
 ### Contracts: endDate before startDate -> 400
 POST {{OsgbPlatform.Api_HostAddress}}/api/v1/customers/3/contracts
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -446,6 +557,7 @@ Content-Type: application/json
 
 ### Contracts: more than two decimals -> 400
 POST {{OsgbPlatform.Api_HostAddress}}/api/v1/customers/3/contracts
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -455,6 +567,7 @@ Content-Type: application/json
 
 ### Contracts: unknown customer -> 404
 POST {{OsgbPlatform.Api_HostAddress}}/api/v1/customers/999/contracts
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -464,22 +577,27 @@ Content-Type: application/json
 
 ### Contracts: of customer 1 -> 200, contract 1
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/customers/1/contracts
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
 ### Contracts: of unknown customer -> 404
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/customers/999/contracts
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
 ### Contracts: details with customer name and 3 assignments, specialist Burak Deneme -> 200
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/contracts/1
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
 ### Contracts: unknown id -> 404
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/contracts/999
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
 ### Assignments: class B specialist to a Hazardous customer (contract 2) -> 201 + Location /assignments/5
 POST {{OsgbPlatform.Api_HostAddress}}/api/v1/contracts/2/assignments
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -489,6 +607,7 @@ Content-Type: application/json
 
 ### Assignments: unknown employee -> 422
 POST {{OsgbPlatform.Api_HostAddress}}/api/v1/contracts/2/assignments
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -498,6 +617,7 @@ Content-Type: application/json
 
 ### Assignments: physician certificate without a class, employee 2 to contract 2 -> 201 + Location /assignments/6
 POST {{OsgbPlatform.Api_HostAddress}}/api/v1/contracts/2/assignments
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -507,6 +627,7 @@ Content-Type: application/json
 
 ### Assignments: class B specialist to a VeryHazardous customer (contract 1) -> 422, detail mentions VeryHazardous
 POST {{OsgbPlatform.Api_HostAddress}}/api/v1/contracts/1/assignments
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -516,6 +637,7 @@ Content-Type: application/json
 
 ### Assignments: no certificate for the role, employee 2 as specialist -> 422, "no valid SafetySpecialist certificate"
 POST {{OsgbPlatform.Api_HostAddress}}/api/v1/contracts/3/assignments
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -525,6 +647,7 @@ Content-Type: application/json
 
 ### Assignments: expired certificate, employee 6 (class C) to a LowHazard customer -> 422, "no valid SafetySpecialist certificate"
 POST {{OsgbPlatform.Api_HostAddress}}/api/v1/contracts/3/assignments
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -534,6 +657,7 @@ Content-Type: application/json
 
 ### Assignments: inactive employee -> 422, inactivity message (checked before certificates)
 POST {{OsgbPlatform.Api_HostAddress}}/api/v1/contracts/3/assignments
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -543,6 +667,7 @@ Content-Type: application/json
 
 ### Assignments: unknown contract -> 404
 POST {{OsgbPlatform.Api_HostAddress}}/api/v1/contracts/999/assignments
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -552,6 +677,7 @@ Content-Type: application/json
 
 ### Assignments: without role -> 400
 POST {{OsgbPlatform.Api_HostAddress}}/api/v1/contracts/2/assignments
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -560,24 +686,29 @@ Content-Type: application/json
 
 ### Assignments: get by id -> 200
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/assignments/1
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
 ### Assignments: unknown id -> 404
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/assignments/999
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
 ### Contracts: details include version -> 200
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/contracts/1
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
 ### Contracts: read contract 2 and copy its version into @contract2Version -> 200
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/contracts/2
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
 @contract2Version = AAAAAAAAB9I=
 
 ### Contracts: update with the current version -> 204
 PATCH {{OsgbPlatform.Api_HostAddress}}/api/v1/contracts/2
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -588,6 +719,7 @@ Content-Type: application/json
 
 ### Contracts: same update with the old version -> 409
 PATCH {{OsgbPlatform.Api_HostAddress}}/api/v1/contracts/2
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -598,6 +730,7 @@ Content-Type: application/json
 
 ### Contracts: update without version -> 400
 PATCH {{OsgbPlatform.Api_HostAddress}}/api/v1/contracts/2
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -607,6 +740,7 @@ Content-Type: application/json
 
 ### Contracts: version not base64 -> 400
 PATCH {{OsgbPlatform.Api_HostAddress}}/api/v1/contracts/2
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -617,6 +751,7 @@ Content-Type: application/json
 
 ### Contracts: endDate not after the stored startDate -> 422
 PATCH {{OsgbPlatform.Api_HostAddress}}/api/v1/contracts/2
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -627,6 +762,7 @@ Content-Type: application/json
 
 ### Contracts: update unknown id -> 404
 PATCH {{OsgbPlatform.Api_HostAddress}}/api/v1/contracts/999
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -638,13 +774,14 @@ Content-Type: application/json
 ### Reports: professional workload -> 200, employees 1, 5, 2 and 3 all rank 1 (one active contract each)
 # The assignments on Draft contract 2 are not counted.
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/reports/professional-workload
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
 ### CORS: preflight for PATCH -> 204 + Access-Control-Allow-Methods
 OPTIONS {{OsgbPlatform.Api_HostAddress}}/api/v1/certificates/2
 Origin: http://localhost:5173
 Access-Control-Request-Method: PATCH
-Access-Control-Request-Headers: content-type
+Access-Control-Request-Headers: authorization,content-type
 
 ### Versioning: path without version -> 404
 GET {{OsgbPlatform.Api_HostAddress}}/api/customers
@@ -656,11 +793,13 @@ Accept: application/json
 
 ### CORS: allowed origin -> 200 + Access-Control-Allow-Origin
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/customers
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 Origin: http://localhost:5173
 
 ### CORS: unknown origin -> 200 without Access-Control-Allow-Origin
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/customers
+Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 Origin: http://localhost:3000
 
@@ -668,7 +807,7 @@ Origin: http://localhost:3000
 OPTIONS {{OsgbPlatform.Api_HostAddress}}/api/v1/customers
 Origin: http://localhost:5173
 Access-Control-Request-Method: POST
-Access-Control-Request-Headers: content-type
+Access-Control-Request-Headers: authorization,content-type
 
 ### Unknown address -> 404
 GET {{OsgbPlatform.Api_HostAddress}}/api/unknown
