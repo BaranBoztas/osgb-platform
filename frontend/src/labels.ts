@@ -24,3 +24,7 @@ export const certificateTypeLabels: Record<CertificateType, string> = {
   SafetySpecialist: 'Safety specialist',
   OtherHealthPersonnel: 'Other health personnel',
 }
+
+export function toOptions(labels: Record<string, string>) {
+  return Object.entries(labels).map(([value, label]) => ({ value, label }))
+}

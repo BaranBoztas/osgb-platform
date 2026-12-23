@@ -2,6 +2,7 @@ import { useCallback } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { getCustomers } from '../api/client'
 import { useQuery } from '../api/useQuery'
+import { useAuth } from '../auth/useAuth'
 import { FilterSelect } from '../components/FilterSelect'
 import { PagedView } from '../components/PagedView'
 import { QueryView } from '../components/QueryView'
@@ -14,6 +15,7 @@ const pageSize = 10
 
 export function CustomersPage() {
   usePageTitle('Customers')
+  const { isManager } = useAuth()
   const [searchParams, setSearchParams] = useSearchParams()
   const hazardClass = parseOption(searchParams.get('hazardClass'), hazardClassLabels)
   const page = parsePositiveInt(searchParams.get('page')) ?? 1
@@ -23,7 +25,10 @@ export function CustomersPage() {
 
   return (
     <>
-      <h1>Customers</h1>
+      <div className="heading">
+        <h1>Customers</h1>
+        {isManager && <Link to="/customers/new" className="button">New customer</Link>}
+      </div>
       <FilterSelect
         label="Hazard class"
         value={hazardClass ?? ''}

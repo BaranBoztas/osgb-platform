@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { Fragment, type ReactNode } from 'react'
 import { ApiError } from '../api/client'
 import type { Query } from '../api/useQuery'
 
@@ -12,6 +12,20 @@ interface QueryViewProps<T> {
 export function QueryView<T>({ query, notFound, children }: QueryViewProps<T>) {
   const { data, error, reload } = query
 
+  if (data !== null) {
+    return (
+      <>
+        {error && (
+          <div className="card notice" role="alert">
+            <p className="error">This page could not be refreshed. {error.message}</p>
+            <button type="button" onClick={reload}>Try again</button>
+          </div>
+        )}
+        <Fragment key="content">{children(data)}</Fragment>
+      </>
+    )
+  }
+
   if (error !== null) {
     if (notFound && error instanceof ApiError && error.status === 404) {
       return notFound
@@ -24,5 +38,5 @@ export function QueryView<T>({ query, notFound, children }: QueryViewProps<T>) {
     )
   }
 
-  return data === null ? <p role="status">Loading…</p> : children(data)
+  return <p role="status">Loading…</p>
 }

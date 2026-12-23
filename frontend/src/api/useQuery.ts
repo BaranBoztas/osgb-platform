@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 
 export interface Query<T> {
+  // Kept when a reload fails, so `data` and `error` can both be set.
   data: T | null
   error: Error | null
   reload: () => void
@@ -26,7 +27,11 @@ export function useQuery<T>(load: () => Promise<T>): Query<T> {
       },
       (error: unknown) => {
         if (!ignore) {
-          setResult({ load, data: null, error: error instanceof Error ? error : new Error('Something went wrong.') })
+          setResult((current) => ({
+            load,
+            data: current.load === load ? current.data : null,
+            error: error instanceof Error ? error : new Error('Something went wrong.'),
+          }))
         }
       },
     )

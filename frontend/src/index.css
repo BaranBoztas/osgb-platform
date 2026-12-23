@@ -46,7 +46,8 @@ a {
 
 input,
 select,
-button {
+button,
+.button {
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--input-border);
   border-radius: 4px;
@@ -63,11 +64,13 @@ input {
   width: 100%;
 }
 
-input[aria-invalid='true'] {
+input[aria-invalid='true'],
+select[aria-invalid='true'] {
   border-color: var(--danger);
 }
 
-button {
+button,
+.button {
   border-color: var(--accent);
   color: var(--background);
   background: var(--accent);
@@ -77,6 +80,11 @@ button {
 button:disabled {
   opacity: 0.6;
   cursor: default;
+}
+
+/* A link that looks like a button. */
+.button {
+  text-decoration: none;
 }
 
 button.secondary {
@@ -109,6 +117,10 @@ button.secondary {
 
 .field {
   margin-bottom: 1rem;
+}
+
+.field select {
+  width: 100%;
 }
 
 .field label {
@@ -171,6 +183,48 @@ button.secondary {
 .role,
 .muted {
   color: var(--muted);
+}
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.heading h1,
+.heading h2 {
+  margin-bottom: 0;
+}
+
+.details + .heading {
+  margin-top: 2rem;
+}
+
+.details + .heading h2 {
+  margin-top: 0;
+}
+
+.form {
+  max-width: 30rem;
+}
+
+.forms {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  align-items: start;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.forms h2 {
+  margin-top: 0;
+}
+
+.notice {
+  margin-bottom: 1rem;
 }
 
 .filter {

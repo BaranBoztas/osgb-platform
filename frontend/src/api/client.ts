@@ -3,6 +3,7 @@ import type { components, paths } from './schema'
 
 type Schemas = components['schemas']
 export type CurrentUser = Schemas['CurrentUserResponse']
+export type ContractDetail = Schemas['ContractDetailResponse']
 export type HazardClass = Schemas['HazardClass']
 export type ContractStatus = Schemas['ContractStatus']
 export type AssignmentRole = Schemas['AssignmentRole']
@@ -126,12 +127,28 @@ export function getCustomer(id: number) {
   return request<Schemas['CustomerResponse']>(`/customers/${id}`)
 }
 
+export function createCustomer(customer: Schemas['CreateCustomerRequest']) {
+  return request<Schemas['CustomerResponse']>('/customers', { method: 'POST', body: customer })
+}
+
 export function getCustomerContracts(customerId: number) {
   return request<Schemas['ContractResponse'][]>(`/customers/${customerId}/contracts`)
 }
 
+export function createContract(customerId: number, contract: Schemas['CreateContractRequest']) {
+  return request<Schemas['ContractResponse']>(`/customers/${customerId}/contracts`, { method: 'POST', body: contract })
+}
+
 export function getContract(id: number) {
-  return request<Schemas['ContractDetailResponse']>(`/contracts/${id}`)
+  return request<ContractDetail>(`/contracts/${id}`)
+}
+
+export function updateContract(id: number, changes: Schemas['UpdateContractRequest']) {
+  return request<void>(`/contracts/${id}`, { method: 'PATCH', body: changes })
+}
+
+export function createAssignment(contractId: number, assignment: Schemas['CreateAssignmentRequest']) {
+  return request<Schemas['AssignmentResponse']>(`/contracts/${contractId}/assignments`, { method: 'POST', body: assignment })
 }
 
 export function getEmployees(query: EmployeesQuery) {

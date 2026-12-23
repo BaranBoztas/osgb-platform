@@ -2,6 +2,7 @@ import { useCallback } from 'react'
 import { Link, useParams } from 'react-router'
 import { getContract } from '../api/client'
 import { useQuery } from '../api/useQuery'
+import { useAuth } from '../auth/useAuth'
 import { ContractStatusBadge } from '../components/Badge'
 import { NotFound } from '../components/NotFound'
 import { QueryView } from '../components/QueryView'
@@ -10,16 +11,20 @@ import { usePageTitle } from '../components/usePageTitle'
 import { formatDate, formatMoney } from '../format'
 import { assignmentRoleLabels } from '../labels'
 import { parsePositiveInt } from '../urlValues'
+import { AssignmentForm } from './AssignmentForm'
+import { ContractEditForm } from './ContractEditForm'
 
 const notFound = <NotFound what="Contract" backTo="/customers" backLabel="Back to customers" />
 
 export function ContractPage() {
   const id = parsePositiveInt(useParams().id)
-  return id === null ? notFound : <ContractDetails id={id} />
+  // key: the forms must not carry values over to another contract.
+  return id === null ? notFound : <ContractDetails key={id} id={id} />
 }
 
 function ContractDetails({ id }: { id: number }) {
   usePageTitle(`Contract ${id}`)
+  const { isManager } = useAuth()
   const query = useQuery(useCallback(() => getContract(id), [id]))
 
   return (
@@ -66,6 +71,12 @@ function ContractDetails({ id }: { id: number }) {
                 ))}
               </Table>
             )}
+          {isManager && (
+            <div className="forms">
+              <ContractEditForm contract={contract} refreshFailed={query.error !== null} onRefresh={query.reload} />
+              <AssignmentForm contract={contract} refreshFailed={query.error !== null} onRefresh={query.reload} />
+            </div>
+          )}
         </>
       )}
     </QueryView>

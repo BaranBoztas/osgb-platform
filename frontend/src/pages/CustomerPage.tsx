@@ -2,6 +2,7 @@ import { useCallback } from 'react'
 import { Link, useParams } from 'react-router'
 import { getCustomer, getCustomerContracts } from '../api/client'
 import { useQuery } from '../api/useQuery'
+import { useAuth } from '../auth/useAuth'
 import { ContractStatusBadge } from '../components/Badge'
 import { NotFound } from '../components/NotFound'
 import { QueryView } from '../components/QueryView'
@@ -19,6 +20,7 @@ export function CustomerPage() {
 }
 
 function CustomerDetails({ id }: { id: number }) {
+  const { isManager } = useAuth()
   const query = useQuery(useCallback(() => getCustomer(id), [id]))
   usePageTitle(query.data?.name ?? 'Customer')
 
@@ -41,7 +43,10 @@ function CustomerDetails({ id }: { id: number }) {
               <dd>{customer.employeeCount}</dd>
             </div>
           </dl>
-          <h2>Contracts</h2>
+          <div className="heading">
+            <h2>Contracts</h2>
+            {isManager && <Link to={`/customers/${customer.id}/contracts/new`} className="button">New contract</Link>}
+          </div>
           <CustomerContracts customerId={customer.id} />
         </>
       )}

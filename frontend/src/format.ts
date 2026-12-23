@@ -11,6 +11,11 @@ export function formatMoney(amount: number): string {
   return moneyFormat.format(amount)
 }
 
+// The form a money field accepts (parseAmount).
+export function toAmountText(amount: number): string {
+  return Number.isInteger(amount) ? String(amount) : amount.toFixed(2)
+}
+
 // Negative when the date has passed.
 export function daysUntil(date: string): number {
   const now = new Date()
