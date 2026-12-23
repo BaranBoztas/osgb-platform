@@ -60,12 +60,12 @@ GET {{OsgbPlatform.Api_HostAddress}}/api/v1/customers?hazardClass=Extreme
 Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
-### Customers: second page of two -> 200, only Id 3, totalCount 3, totalPages 2
+### Customers: second page, two per page -> 200, Id 3 and 4, totalCount 25, totalPages 13
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/customers?page=2&pageSize=2
 Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
-### Customers: filter and page -> 200, only Id 1, totalCount 1
+### Customers: filter and page -> 200, Id 1 and 6, totalCount 8, totalPages 4
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/customers?hazardClass=VeryHazardous&page=1&pageSize=2
 Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
@@ -85,7 +85,7 @@ GET {{OsgbPlatform.Api_HostAddress}}/api/v1/customers?page=abc
 Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
-### Customers: page after the last one -> 200, items [], totalCount 3
+### Customers: page after the last one -> 200, items [], totalCount 25
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/customers?page=50
 Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
@@ -105,7 +105,7 @@ GET {{OsgbPlatform.Api_HostAddress}}/api/v1/customers/999
 Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
-### Customers: create -> 201 + Location, Id 4 (body id ignored)
+### Customers: create -> 201 + Location, Id 26 (body id ignored)
 POST {{OsgbPlatform.Api_HostAddress}}/api/v1/customers
 Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Content-Type: application/json
@@ -119,7 +119,7 @@ Content-Type: application/json
 }
 
 ### Customers: get the new customer -> 200
-GET {{OsgbPlatform.Api_HostAddress}}/api/v1/customers/4
+GET {{OsgbPlatform.Api_HostAddress}}/api/v1/customers/26
 Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
@@ -140,7 +140,7 @@ GET {{OsgbPlatform.Api_HostAddress}}/api/v1/customers?hazardClass=hazardous
 Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
-### Customers: hazard class as a number in query -> 200, Id 2 and 4
+### Customers: hazard class as a number in query -> 200, totalCount 9: the 8 sample customers and Id 26
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/customers?hazardClass=2
 Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
@@ -258,7 +258,7 @@ GET {{OsgbPlatform.Api_HostAddress}}/api/v1/employees?isActive=false
 Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
-### Employees: active, first page of two -> 200, Id 1 and 2, totalCount 5, totalPages 3
+### Employees: active, two per page -> 200, Id 1 and 2, totalCount 10, totalPages 5
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/employees?isActive=true&page=1&pageSize=2
 Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
@@ -318,7 +318,7 @@ GET {{OsgbPlatform.Api_HostAddress}}/api/v1/certificates/999
 Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
-### Certificates: add a specialist certificate -> 201 + Location, Id 7
+### Certificates: add a specialist certificate -> 201 + Location, Id 14
 POST {{OsgbPlatform.Api_HostAddress}}/api/v1/employees/1/certificates
 Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Content-Type: application/json
@@ -484,7 +484,8 @@ Content-Type: application/json
   "validUntil": "abc"
 }
 
-### Reports: expiring certificates, default 30 days -> 200, certificates 4 and 6 (expired)
+### Reports: expiring certificates, default 30 days -> 200, certificates 4, 6 and 7 (expired), then 10 and 9
+# Certificates 7-13 have dates relative to the seeding day; the reports below assume the database was seeded today.
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/reports/expiring-certificates
 Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
@@ -498,7 +499,7 @@ Content-Type: application/json
   "validUntil": "{{$datetime "yyyy-MM-dd" 10 d}}"
 }
 
-### Reports: expiring certificates -> 200, certificates 4 and 6, then 2 (daysRemaining 10)
+### Reports: expiring certificates -> 200, certificates 4, 6 and 7, then 2 (daysRemaining 10), 10 and 9
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/reports/expiring-certificates?withinDays=30
 Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
@@ -523,7 +524,7 @@ GET {{OsgbPlatform.Api_HostAddress}}/api/v1/reports/expiring-certificates?within
 Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
-### Contracts: create for customer 3 -> 201 + Location /contracts/4, status Draft
+### Contracts: create for customer 3 -> 201 + Location /contracts/19, status Draft
 POST {{OsgbPlatform.Api_HostAddress}}/api/v1/customers/3/contracts
 Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Content-Type: application/json
@@ -595,7 +596,7 @@ GET {{OsgbPlatform.Api_HostAddress}}/api/v1/contracts/999
 Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Accept: application/json
 
-### Assignments: class B specialist to a Hazardous customer (contract 2) -> 201 + Location /assignments/5
+### Assignments: class B specialist to a Hazardous customer (contract 2) -> 201 + Location /assignments/29
 POST {{OsgbPlatform.Api_HostAddress}}/api/v1/contracts/2/assignments
 Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Content-Type: application/json
@@ -615,7 +616,7 @@ Content-Type: application/json
   "role": "SafetySpecialist"
 }
 
-### Assignments: physician certificate without a class, employee 2 to contract 2 -> 201 + Location /assignments/6
+### Assignments: physician certificate without a class, employee 2 to contract 2 -> 201 + Location /assignments/30
 POST {{OsgbPlatform.Api_HostAddress}}/api/v1/contracts/2/assignments
 Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
 Content-Type: application/json
@@ -771,7 +772,7 @@ Content-Type: application/json
   "version": "{{contract2Version}}"
 }
 
-### Reports: professional workload -> 200, employees 1, 5, 2 and 3 all rank 1 (one active contract each)
+### Reports: professional workload -> 200, employee 2 first (5 active contracts), then 1 and 5 share rank 2 and the next rank is 4
 # The assignments on Draft contract 2 are not counted.
 GET {{OsgbPlatform.Api_HostAddress}}/api/v1/reports/professional-workload
 Authorization: Bearer {{managerLogin.response.body.$.accessToken}}
