@@ -5,6 +5,8 @@ export interface Auth {
   user: CurrentUser | null
   // Hides write actions only; the API enforces the role.
   isManager: boolean
+  // False when the session ended by itself.
+  signedOutByUser: boolean
   signIn: (email: string, password: string) => Promise<void>
   signOut: () => void
 }

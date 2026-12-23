@@ -1,8 +1,14 @@
 import { clearSession, readSession } from '../auth/session'
-import type { components } from './schema'
+import type { components, paths } from './schema'
 
 type Schemas = components['schemas']
 export type CurrentUser = Schemas['CurrentUserResponse']
+export type HazardClass = Schemas['HazardClass']
+export type ContractStatus = Schemas['ContractStatus']
+export type AssignmentRole = Schemas['AssignmentRole']
+export type CertificateType = Schemas['CertificateType']
+type CustomersQuery = paths['/api/v1/Customers']['get']['parameters']['query']
+type EmployeesQuery = paths['/api/v1/employees']['get']['parameters']['query']
 type LoginRequest = Schemas['LoginRequest']
 type LoginResponse = Schemas['LoginResponse']
 type Problem = Partial<Schemas['ValidationProblemDetails']>
@@ -82,7 +88,19 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
     throw await toApiError(response)
   }
 
-  return (await response.json()) as T
+  // A successful update answers 204 without a body.
+  const text = await response.text()
+  return (text === '' ? undefined : JSON.parse(text)) as T
+}
+
+function withQuery(path: string, query: Record<string, string | number | boolean | undefined> = {}): string {
+  const search = new URLSearchParams()
+  for (const [name, value] of Object.entries(query)) {
+    if (value !== undefined) {
+      search.set(name, String(value))
+    }
+  }
+  return search.size === 0 ? path : `${path}?${search}`
 }
 
 async function toApiError(response: Response): Promise<ApiError> {
@@ -98,4 +116,40 @@ export function login(credentials: LoginRequest) {
 
 export function getCurrentUser() {
   return request<CurrentUser>('/auth/me')
+}
+
+export function getCustomers(query: CustomersQuery) {
+  return request<Schemas['PagedResponseOfCustomerResponse']>(withQuery('/customers', query))
+}
+
+export function getCustomer(id: number) {
+  return request<Schemas['CustomerResponse']>(`/customers/${id}`)
+}
+
+export function getCustomerContracts(customerId: number) {
+  return request<Schemas['ContractResponse'][]>(`/customers/${customerId}/contracts`)
+}
+
+export function getContract(id: number) {
+  return request<Schemas['ContractDetailResponse']>(`/contracts/${id}`)
+}
+
+export function getEmployees(query: EmployeesQuery) {
+  return request<Schemas['PagedResponseOfEmployeeResponse']>(withQuery('/employees', query))
+}
+
+export function getEmployee(id: number) {
+  return request<Schemas['EmployeeResponse']>(`/employees/${id}`)
+}
+
+export function getEmployeeCertificates(employeeId: number) {
+  return request<Schemas['CertificateResponse'][]>(`/employees/${employeeId}/certificates`)
+}
+
+export function getExpiringCertificates(withinDays: number) {
+  return request<Schemas['ExpiringCertificateResponse'][]>(withQuery('/reports/expiring-certificates', { withinDays }))
+}
+
+export function getProfessionalWorkload() {
+  return request<Schemas['ProfessionalWorkloadResponse'][]>('/reports/professional-workload')
 }

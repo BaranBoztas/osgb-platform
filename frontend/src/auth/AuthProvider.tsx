@@ -6,15 +6,26 @@ import { AuthContext } from './useAuth'
 type AuthState =
   | { status: 'checking' }
   | { status: 'failed'; message: string }
-  | { status: 'signedOut' }
+  | { status: 'signedOut'; byUser: boolean }
   | { status: 'signedIn'; user: CurrentUser }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<AuthState>(() => ({
-    status: readSession() === null ? 'signedOut' : 'checking',
-  }))
+  const [state, setState] = useState<AuthState>(() =>
+    readSession() === null ? { status: 'signedOut', byUser: false } : { status: 'checking' },
+  )
 
-  useEffect(() => onSessionEnded(() => setState({ status: 'signedOut' })), [])
+  useEffect(() => onSessionEnded(() => setState({ status: 'signedOut', byUser: false })), [])
+
+  useEffect(() => {
+    // The back button can bring back a page as it was before Sign out, data included.
+    function handlePageShow(event: PageTransitionEvent) {
+      if (event.persisted) {
+        setState(readSession() === null ? { status: 'signedOut', byUser: true } : { status: 'checking' })
+      }
+    }
+    window.addEventListener('pageshow', handlePageShow)
+    return () => window.removeEventListener('pageshow', handlePageShow)
+  }, [])
 
   useEffect(() => {
     if (state.status !== 'checking') {
@@ -47,7 +58,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   function signOut() {
     clearSession()
-    setState({ status: 'signedOut' })
+    setState({ status: 'signedOut', byUser: true })
   }
 
   // No page renders before the check ends, so the sign-in page does not flash on reload.
@@ -65,8 +76,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   const user = state.status === 'signedIn' ? state.user : null
+  const signedOutByUser = state.status === 'signedOut' && state.byUser
   return (
-    <AuthContext value={{ user, isManager: user?.role === 'Manager', signIn, signOut }}>
+    <AuthContext value={{ user, isManager: user?.role === 'Manager', signedOutByUser, signIn, signOut }}>
       {children}
     </AuthContext>
   )

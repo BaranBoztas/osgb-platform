@@ -1,13 +1,20 @@
 :root {
-  --text: #1f2933;
-  --muted: #52606d;
-  --background: #f5f7fa;
-  --surface: #fff;
-  --border: #cbd2d9;
-  --accent: #1f5f8b;
-  --danger: #b42318;
+  --background: #000000;
+  --surface: #121212;
+  --border: #2c2c2c;
+  --input-border: #7d7d7d;
+  --text: #f2f2f2;
+  --muted: #a8a8a8;
+  --accent: #ffffff;
+  --danger: #ff8a80;
+  --danger-background: #3a1d1f;
+  --warning: #e8b04a;
+  --warning-background: #35290f;
+  --success: #6cc788;
+  --success-background: #16301f;
+  --neutral-background: #262626;
 
-  color-scheme: light;
+  color-scheme: dark;
   color: var(--text);
   background: var(--background);
   font-family: system-ui, sans-serif;
@@ -28,21 +35,32 @@ h1 {
   font-size: 1.5rem;
 }
 
+h2 {
+  margin: 2rem 0 0.75rem;
+  font-size: 1.15rem;
+}
+
 a {
   color: var(--accent);
 }
 
 input,
+select,
 button {
   padding: 0.5rem 0.75rem;
-  border: 1px solid var(--border);
+  border: 1px solid var(--input-border);
   border-radius: 4px;
   font: inherit;
 }
 
+input,
+select {
+  color: var(--text);
+  background: var(--surface);
+}
+
 input {
   width: 100%;
-  background: var(--surface);
 }
 
 input[aria-invalid='true'] {
@@ -51,7 +69,7 @@ input[aria-invalid='true'] {
 
 button {
   border-color: var(--accent);
-  color: #fff;
+  color: var(--background);
   background: var(--accent);
   cursor: pointer;
 }
@@ -75,6 +93,13 @@ button.secondary {
   max-width: 64rem;
   margin: 0 auto;
   padding: 1.5rem 1rem;
+}
+
+.card {
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface);
 }
 
 .login {
@@ -113,6 +138,29 @@ button.secondary {
   text-decoration: none;
 }
 
+.top-bar nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+
+.top-bar nav a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.top-bar nav a:hover,
+.top-bar nav a[aria-current='page'] {
+  color: var(--text);
+}
+
+.top-bar nav a[aria-current='page'] {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.4rem;
+}
+
 .user {
   display: flex;
   flex-wrap: wrap;
@@ -120,6 +168,121 @@ button.secondary {
   gap: 0.5rem 0.75rem;
 }
 
-.role {
+.role,
+.muted {
   color: var(--muted);
+}
+
+.filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  overflow-wrap: normal;
+}
+
+th,
+td {
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+th {
+  color: var(--muted);
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+tbody tr:hover {
+  background: var(--neutral-background);
+}
+
+.number {
+  text-align: right;
+}
+
+.number,
+.date {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.badge.neutral {
+  color: var(--muted);
+  background: var(--neutral-background);
+}
+
+/* Keeps the badge visible on a highlighted row, which has the same background. */
+tbody tr:hover .badge.neutral {
+  background: var(--surface);
+}
+
+.badge.danger {
+  color: var(--danger);
+  background: var(--danger-background);
+}
+
+.badge.warning {
+  color: var(--warning);
+  background: var(--warning-background);
+}
+
+.badge.success {
+  color: var(--success);
+  background: var(--success-background);
+}
+
+.details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 1rem;
+  margin: 0;
+}
+
+/* At most three columns, so six values fill two even rows. */
+.details.three-columns {
+  grid-template-columns: repeat(auto-fit, minmax(max(11rem, 30%), 1fr));
+}
+
+.details dt {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.details dd {
+  margin: 0;
+}
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-top: 1rem;
 }

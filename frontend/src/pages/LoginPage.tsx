@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Navigate, useLocation } from 'react-router'
 import { ApiError } from '../api/client'
 import { useAuth } from '../auth/useAuth'
+import { usePageTitle } from '../components/usePageTitle'
 
 // "//host" would leave the application.
 function returnPath(state: unknown): string {
@@ -10,6 +11,7 @@ function returnPath(state: unknown): string {
 }
 
 export function LoginPage() {
+  usePageTitle('Sign in')
   const { user, signIn } = useAuth()
   const location = useLocation()
   const [email, setEmail] = useState('')
@@ -44,7 +46,7 @@ export function LoginPage() {
     <main className="page login">
       <h1>OSGB Platform</h1>
       {/* noValidate: the API's messages are shown instead of the browser's. */}
-      <form onSubmit={handleSubmit} noValidate>
+      <form className="card" onSubmit={handleSubmit} noValidate>
         {formError && <p className="error" role="alert">{formError}</p>}
 
         <div className="field">
