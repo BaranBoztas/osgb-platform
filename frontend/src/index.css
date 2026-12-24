@@ -501,16 +501,16 @@ tbody tr:hover {
   }
 
   .top-bar nav {
-    flex-flow: row nowrap;
+    flex-flow: row wrap;
     order: 3;
+    gap: 0;
     width: 100%;
     margin: 0;
-    overflow-x: auto;
   }
 
   .top-bar nav a {
-    padding: 0.4rem 0.6rem;
-    white-space: nowrap;
+    padding: 0.4rem 0.5rem;
+    font-size: 0.875rem;
   }
 
   .user {
