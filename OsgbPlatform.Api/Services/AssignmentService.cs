@@ -9,11 +9,11 @@ namespace OsgbPlatform.Api.Services
 {
     public class AssignmentService : IAssignmentService
     {
-        private readonly OsgbDbContext _db;
+        private readonly IOsgbDbContext _db;
 
         private readonly TimeProvider _timeProvider;
 
-        public AssignmentService(OsgbDbContext db, TimeProvider timeProvider)
+        public AssignmentService(IOsgbDbContext db, TimeProvider timeProvider)
         {
             _db = db;
             _timeProvider = timeProvider;

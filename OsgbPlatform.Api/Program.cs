@@ -4,17 +4,12 @@ using System.Text.Json.Serialization;
 using Asp.Versioning;
 using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
+using OsgbPlatform.Api;
 using OsgbPlatform.Api.Auth;
-using OsgbPlatform.Api.Data;
-using OsgbPlatform.Api.Dtos;
 using OsgbPlatform.Api.Endpoints;
 using OsgbPlatform.Api.ExceptionHandlers;
-using OsgbPlatform.Api.Reports;
-using OsgbPlatform.Api.Services;
-using OsgbPlatform.Api.Validators;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -37,51 +32,8 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 // Minimal API binding failures return 400 in every environment instead of throwing (500).
 builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = false);
 
-// Fail at startup if the connection string is missing, not at the first request.
-var connectionString = builder.Configuration.GetConnectionString("Osgb")
-    ?? throw new InvalidOperationException("Connection string 'Osgb' is not configured (see README, Getting started).");
-
-// Migrations are not applied at startup.
-builder.Services.AddDbContext<OsgbDbContext>(options => options
-    .UseSqlServer(connectionString)
-    .UseSeeding((context, _) => SeedData.Seed(context))
-    .UseAsyncSeeding((context, _, cancellationToken) => SeedData.SeedAsync(context, cancellationToken)));
-
-builder.Services.AddScoped<ICustomerService, CustomerService>();
-builder.Services.AddScoped<IEmployeeService, EmployeeService>();
-builder.Services.AddScoped<ICertificateService, CertificateService>();
-builder.Services.AddScoped<IContractService, ContractService>();
-builder.Services.AddScoped<IAssignmentService, AssignmentService>();
-builder.Services.AddScoped<IReportQueries, ReportQueries>();
-builder.Services.AddScoped<IAuthService, AuthService>();
-
-builder.Services.AddSingleton(TimeProvider.System);
-
-builder.Services.AddScoped<IValidator<CreateCustomerRequest>, CreateCustomerRequestValidator>();
-builder.Services.AddScoped<IValidator<PaginationQuery>, PaginationQueryValidator>();
-builder.Services.AddScoped<IValidator<CreateCertificateRequest>, CreateCertificateRequestValidator>();
-builder.Services.AddScoped<IValidator<UpdateCertificateValidityRequest>, UpdateCertificateValidityRequestValidator>();
-builder.Services.AddScoped<IValidator<ExpiringCertificatesQuery>, ExpiringCertificatesQueryValidator>();
-builder.Services.AddScoped<IValidator<CreateContractRequest>, CreateContractRequestValidator>();
-builder.Services.AddScoped<IValidator<CreateAssignmentRequest>, CreateAssignmentRequestValidator>();
-builder.Services.AddScoped<IValidator<UpdateContractRequest>, UpdateContractRequestValidator>();
-builder.Services.AddScoped<IValidator<LoginRequest>, LoginRequestValidator>();
-
-builder.Services.AddIdentityCore<AppUser>(options =>
-    {
-        options.User.RequireUniqueEmail = true;
-        options.Password.RequiredLength = 10;
-        options.Lockout.MaxFailedAccessAttempts = 5;
-        options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
-    })
-    .AddEntityFrameworkStores<OsgbDbContext>();
-
-// Fail at startup with a readable message if the key is missing or too short.
-builder.Services.AddSingleton<IValidateOptions<JwtOptions>, JwtOptionsValidator>();
-builder.Services.AddOptions<JwtOptions>()
-    .BindConfiguration(JwtOptions.SectionName)
-    .ValidateOnStart();
-builder.Services.AddSingleton<JwtTokenService>();
+builder.Services.AddApplication();
+builder.Services.AddInfrastructure(builder.Configuration);
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
 // Read from JwtOptions when first needed, not here: configuration added later (tests) still applies.

@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using Microsoft.EntityFrameworkCore;
 using OsgbPlatform.Api.Auth;
 using OsgbPlatform.Api.Dtos;
+using OsgbPlatform.Api.Exceptions;
 using OsgbPlatform.Api.Models;
 
 namespace OsgbPlatform.Tests.Integration;
@@ -49,5 +50,27 @@ public class CustomerTests
 
         var count = await _factory.WithDbAsync(db => db.Customers.CountAsync(c => c.TaxNumber == taxNumber));
         Assert.Equal(1, count);
+    }
+
+    // Straight through the context: the service's pre-check hides this path from the API tests.
+    [Fact]
+    public async Task SaveChanges_DuplicateTaxNumber_ThrowsDuplicateKeyException()
+    {
+        var taxNumber = ApiFactory.NewTaxNumber();
+        Task<int> SaveAsync() => _factory.WithDbAsync(db =>
+        {
+            db.Customers.Add(new Customer
+            {
+                Name = "Test Customer",
+                TaxNumber = taxNumber,
+                HazardClass = HazardClass.LowHazard,
+                EmployeeCount = 10
+            });
+            return db.SaveChangesAsync();
+        });
+
+        await SaveAsync();
+
+        await Assert.ThrowsAsync<DuplicateKeyException>(SaveAsync);
     }
 }

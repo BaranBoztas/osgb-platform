@@ -7,9 +7,9 @@ namespace OsgbPlatform.Api.Services
 {
     public class EmployeeService : IEmployeeService
     {
-        private readonly OsgbDbContext _db;
+        private readonly IOsgbDbContext _db;
 
-        public EmployeeService(OsgbDbContext db)
+        public EmployeeService(IOsgbDbContext db)
         {
             _db = db;
         }

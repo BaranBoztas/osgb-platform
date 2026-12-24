@@ -8,9 +8,9 @@ namespace OsgbPlatform.Api.Services
 {
     public class ContractService : IContractService
     {
-        private readonly OsgbDbContext _db;
+        private readonly IOsgbDbContext _db;
 
-        public ContractService(OsgbDbContext db)
+        public ContractService(IOsgbDbContext db)
         {
             _db = db;
         }

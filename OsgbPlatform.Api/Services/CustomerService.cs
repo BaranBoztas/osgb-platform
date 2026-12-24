@@ -1,4 +1,3 @@
-using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using OsgbPlatform.Api.Data;
 using OsgbPlatform.Api.Dtos;
@@ -10,9 +9,9 @@ namespace OsgbPlatform.Api.Services
 {
     public class CustomerService : ICustomerService
     {
-        private readonly OsgbDbContext _db;
+        private readonly IOsgbDbContext _db;
 
-        public CustomerService(OsgbDbContext db)
+        public CustomerService(IOsgbDbContext db)
         {
             _db = db;
         }
@@ -51,8 +50,8 @@ namespace OsgbPlatform.Api.Services
             {
                 await _db.SaveChangesAsync(cancellationToken);
             }
-            // The unique index closes the race: 2601/2627 = duplicate key.
-            catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 2601 or 2627 })
+            // The unique index closes the race.
+            catch (DuplicateKeyException)
             {
                 throw new ConflictException($"A customer with tax number {request.TaxNumber} already exists.");
             }

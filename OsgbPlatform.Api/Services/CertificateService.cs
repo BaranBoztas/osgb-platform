@@ -7,11 +7,11 @@ namespace OsgbPlatform.Api.Services
 {
     public class CertificateService : ICertificateService
     {
-        private readonly OsgbDbContext _db;
+        private readonly IOsgbDbContext _db;
 
         private readonly TimeProvider _timeProvider;
 
-        public CertificateService(OsgbDbContext db, TimeProvider timeProvider)
+        public CertificateService(IOsgbDbContext db, TimeProvider timeProvider)
         {
             _db = db;
             _timeProvider = timeProvider;
