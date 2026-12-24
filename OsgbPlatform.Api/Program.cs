@@ -6,10 +6,12 @@ using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
-using OsgbPlatform.Api;
 using OsgbPlatform.Api.Auth;
 using OsgbPlatform.Api.Endpoints;
 using OsgbPlatform.Api.ExceptionHandlers;
+using OsgbPlatform.Application;
+using OsgbPlatform.Infrastructure;
+using OsgbPlatform.Infrastructure.Auth;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);

@@ -1,10 +1,11 @@
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.EntityFrameworkCore;
-using OsgbPlatform.Api.Auth;
-using OsgbPlatform.Api.Dtos;
-using OsgbPlatform.Api.Exceptions;
-using OsgbPlatform.Api.Models;
+using OsgbPlatform.Application.Auth;
+using OsgbPlatform.Application.Dtos;
+using OsgbPlatform.Application.Exceptions;
+using OsgbPlatform.Domain.Entities;
+using OsgbPlatform.Domain.Enums;
 
 namespace OsgbPlatform.Tests.Integration;
 

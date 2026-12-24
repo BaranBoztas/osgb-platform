@@ -7,8 +7,9 @@ using System.Text;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
-using OsgbPlatform.Api.Auth;
-using OsgbPlatform.Api.Dtos;
+using OsgbPlatform.Application.Auth;
+using OsgbPlatform.Application.Dtos;
+using OsgbPlatform.Infrastructure.Auth;
 
 namespace OsgbPlatform.Tests.Integration;
 

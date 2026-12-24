@@ -10,9 +10,11 @@ using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using OsgbPlatform.Api.Auth;
-using OsgbPlatform.Api.Data;
-using OsgbPlatform.Api.Models;
+using OsgbPlatform.Application.Auth;
+using OsgbPlatform.Domain.Entities;
+using OsgbPlatform.Domain.Enums;
+using OsgbPlatform.Infrastructure.Auth;
+using OsgbPlatform.Infrastructure.Data;
 using Testcontainers.MsSql;
 
 namespace OsgbPlatform.Tests.Integration;

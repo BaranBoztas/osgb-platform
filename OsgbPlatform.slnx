@@ -1,4 +1,7 @@
 <Solution>
   <Project Path="OsgbPlatform.Api/OsgbPlatform.Api.csproj" />
+  <Project Path="OsgbPlatform.Application/OsgbPlatform.Application.csproj" />
+  <Project Path="OsgbPlatform.Domain/OsgbPlatform.Domain.csproj" />
+  <Project Path="OsgbPlatform.Infrastructure/OsgbPlatform.Infrastructure.csproj" />
   <Project Path="OsgbPlatform.Tests/OsgbPlatform.Tests.csproj" />
 </Solution>

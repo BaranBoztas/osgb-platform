@@ -1,7 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Mvc;
-using OsgbPlatform.Api.Auth;
+using OsgbPlatform.Application.Auth;
 
 namespace OsgbPlatform.Tests.Integration;
 

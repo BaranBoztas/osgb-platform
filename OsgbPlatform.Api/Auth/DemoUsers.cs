@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Identity;
+using OsgbPlatform.Application.Auth;
+using OsgbPlatform.Infrastructure.Auth;
 
 namespace OsgbPlatform.Api.Auth
 {

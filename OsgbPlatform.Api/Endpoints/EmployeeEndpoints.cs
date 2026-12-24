@@ -1,7 +1,7 @@
 using FluentValidation;
 using Microsoft.AspNetCore.Http.HttpResults;
-using OsgbPlatform.Api.Dtos;
-using OsgbPlatform.Api.Services;
+using OsgbPlatform.Application.Dtos;
+using OsgbPlatform.Application.Services;
 
 namespace OsgbPlatform.Api.Endpoints
 {

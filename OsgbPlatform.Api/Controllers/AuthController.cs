@@ -2,9 +2,10 @@ using Asp.Versioning;
 using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using OsgbPlatform.Api.Auth;
-using OsgbPlatform.Api.Dtos;
-using OsgbPlatform.Api.Services;
+using OsgbPlatform.Application.Auth;
+using OsgbPlatform.Application.Dtos;
+using OsgbPlatform.Application.Services;
+using OsgbPlatform.Infrastructure.Auth;
 
 namespace OsgbPlatform.Api.Controllers
 {

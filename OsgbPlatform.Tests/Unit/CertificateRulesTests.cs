@@ -1,4 +1,5 @@
-using OsgbPlatform.Api.Models;
+using OsgbPlatform.Domain.Enums;
+using OsgbPlatform.Domain.Rules;
 
 namespace OsgbPlatform.Tests.Unit;
 

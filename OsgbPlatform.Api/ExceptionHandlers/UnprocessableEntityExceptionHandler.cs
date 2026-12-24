@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
-using OsgbPlatform.Api.Exceptions;
+using OsgbPlatform.Application.Exceptions;
 
 namespace OsgbPlatform.Api.ExceptionHandlers
 {

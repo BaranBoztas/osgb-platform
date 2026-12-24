@@ -1,4 +1,4 @@
-using OsgbPlatform.Api.Auth;
+using OsgbPlatform.Infrastructure.Auth;
 
 namespace OsgbPlatform.Tests.Unit;
 

@@ -1,9 +1,9 @@
 using Asp.Versioning;
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
-using OsgbPlatform.Api.Dtos;
-using OsgbPlatform.Api.Reports;
-using OsgbPlatform.Api.Services;
+using OsgbPlatform.Application.Dtos;
+using OsgbPlatform.Application.Reports;
+using OsgbPlatform.Application.Services;
 
 namespace OsgbPlatform.Api.Controllers
 {

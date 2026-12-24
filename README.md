@@ -37,6 +37,7 @@ It is a portfolio project built with ASP.NET Core and SQL Server; all data is sy
 
 ## Technical highlights
 
+- Business logic tied to one database product → the Application project depends on an interface (`IOsgbDbContext`), not on SQL Server; project references keep the dependency direction.
 - Errors in many shapes → one format: ProblemDetails (`application/problem+json`) through `IExceptionHandler`, with a clear status code policy: 400 invalid request, 401 not signed in, 403 role not allowed, 404 not found, 409 conflict with the current state, 422 business rule violation.
 - An endpoint left open by mistake → every API endpoint requires a token by default and only login opts out; write endpoints also require the `Manager` role.
 - Two users editing the same contract → optimistic concurrency with `rowversion`; an update based on an old version gets 409 instead of silently overwriting.
@@ -53,7 +54,7 @@ From the repository root:
 
 ```
 dotnet tool restore
-dotnet ef database update --project OsgbPlatform.Api
+dotnet ef database update --project OsgbPlatform.Infrastructure --startup-project OsgbPlatform.Api
 ```
 
 Set the token signing key and the demo users' passwords as user secrets; they are not stored in the repository. In PowerShell:
@@ -100,15 +101,15 @@ After a change in the API's request or response shapes, regenerate the types whi
 ### Reset the database
 
 ```
-dotnet ef database drop -f --project OsgbPlatform.Api
-dotnet ef database update --project OsgbPlatform.Api
+dotnet ef database drop -f --project OsgbPlatform.Infrastructure --startup-project OsgbPlatform.Api
+dotnet ef database update --project OsgbPlatform.Infrastructure --startup-project OsgbPlatform.Api
 ```
 
 ### Schema changes
 
 ```
-dotnet ef migrations add <Name> --output-dir Data/Migrations --project OsgbPlatform.Api
-dotnet ef database update --project OsgbPlatform.Api
+dotnet ef migrations add <Name> --output-dir Data/Migrations --project OsgbPlatform.Infrastructure --startup-project OsgbPlatform.Api
+dotnet ef database update --project OsgbPlatform.Infrastructure --startup-project OsgbPlatform.Api
 ```
 
 Migrations are not applied at startup; `database update` applies them.
@@ -123,20 +124,31 @@ Unit tests cover the certificate rules, request validation and the JWT settings.
 
 ## Project structure
 
+Dependencies point inward: Api → Infrastructure → Application → Domain; Api also references Application directly.
+
 ```
-OsgbPlatform.Api/
-  Controllers/        HTTP endpoints (controllers)
-  Auth/               Users, roles, JWT settings and tokens, demo users
-  Endpoints/          Minimal API endpoints (employees)
-  Data/               DbContext, table configurations, migrations, sample data
-  Models/             Entities and enums
+OsgbPlatform.Domain/
+  Entities/           Entities
+  Enums/              Enums
+  Rules/              Certificate rules
+OsgbPlatform.Application/
+  Auth/               User roles
+  Data/               Database interface used by the services
   Dtos/               Request and response shapes
   Mapping/            Entity <-> DTO conversions
   Services/           Business logic and EF Core queries
-  Reports/            SQL reports (Dapper)
+  Reports/            Report interface
   Validators/         FluentValidation rules
   Exceptions/         Application-specific exceptions
+OsgbPlatform.Infrastructure/
+  Auth/               Users, login, JWT settings and tokens
+  Data/               DbContext, table configurations, migrations, sample data
+  Reports/            SQL reports (Dapper)
+OsgbPlatform.Api/
+  Controllers/        HTTP endpoints (controllers)
+  Endpoints/          Minimal API endpoints (employees)
   ExceptionHandlers/  Turn exceptions into ProblemDetails responses
+  Auth/               Demo users, OpenAPI security scheme
   OsgbPlatform.Api.http  Sample requests
 OsgbPlatform.Tests/
   Unit/               Business rules and validators
@@ -175,8 +187,8 @@ Status codes, authentication, paging and report rules: [docs/api-conventions.md]
 
 ## Roadmap
 
-- [ ] Clean Architecture (Domain, Application, Infrastructure, Api)
-- [ ] Business rules in the domain (certificate class vs. hazard class)
+- [x] Clean Architecture (Domain, Application, Infrastructure, Api)
+- [x] Business rules in the domain (certificate class vs. hazard class)
 - [x] JWT authentication and roles
 - [x] Unit and integration tests
 - [ ] Structured logging and health checks

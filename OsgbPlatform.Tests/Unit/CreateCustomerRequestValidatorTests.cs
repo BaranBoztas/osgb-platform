@@ -1,6 +1,6 @@
-using OsgbPlatform.Api.Dtos;
-using OsgbPlatform.Api.Models;
-using OsgbPlatform.Api.Validators;
+using OsgbPlatform.Application.Dtos;
+using OsgbPlatform.Application.Validators;
+using OsgbPlatform.Domain.Enums;
 
 namespace OsgbPlatform.Tests.Unit;
 
