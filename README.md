@@ -2,8 +2,8 @@
 
 [![CI](https://github.com/BaranBoztas/osgb-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/BaranBoztas/osgb-platform/actions/workflows/ci.yml)
 
-A backend API for occupational health and safety (OHS) service companies in Turkey: it tracks client companies, staff and the validity of their certificates, service contracts, and assignments of staff to contracts.
-It is a portfolio project built with ASP.NET Core and SQL Server; all data is synthetic.
+A web application (REST API and React front end) for occupational health and safety (OHS) service companies in Turkey: it tracks client companies, staff and the validity of their certificates, service contracts, and assignments of staff to contracts.
+It is a portfolio project built with ASP.NET Core, SQL Server and React; all data is synthetic.
 
 ## Domain in brief
 
@@ -21,6 +21,7 @@ It is a portfolio project built with ASP.NET Core and SQL Server; all data is sy
 - **Assignments:** assign an employee to a contract, get one.
 - **Authentication:** sign in with email and password, get the signed-in user. Managers read and write; staff only read.
 - **Reports:** certificates that have expired or expire within N days; workload of each professional on active contracts, ranked.
+- **Front end:** pages for expiring certificates, customers, contracts, employees and workload; filters and page numbers stay in the address. Managers add customers and contracts, edit a contract's fee and end date, and assign staff; staff see the same pages read-only.
 
 ## Tech stack
 
@@ -40,7 +41,7 @@ It is a portfolio project built with ASP.NET Core and SQL Server; all data is sy
 - Business logic tied to one database product → the Application project depends on an interface (`IOsgbDbContext`), not on SQL Server; project references keep the dependency direction.
 - Errors in many shapes → one format: ProblemDetails (`application/problem+json`) through `IExceptionHandler`, with a clear status code policy: 400 invalid request, 401 not signed in, 403 role not allowed, 404 not found, 409 conflict with the current state, 422 business rule violation.
 - An endpoint left open by mistake → every API endpoint requires a token by default and only login opts out; write endpoints also require the `Manager` role.
-- Two users editing the same contract → optimistic concurrency with `rowversion`; an update based on an old version gets 409 instead of silently overwriting.
+- Two users editing the same contract → optimistic concurrency with `rowversion`; an update based on an old version gets 409 instead of silently overwriting. The edit form keeps what was typed, shows the conflict and offers "Load latest version"; it never retries on its own.
 - Duplicate tax numbers, even from two simultaneous requests → a unique index in the database; the second request gets 409.
 - Over-fetching and large lists → DTO projections, and filtering, counting and paging done in the database.
 - A ranking report that is awkward in LINQ → hand-written SQL with a CTE and `RANK()`, run through Dapper.
@@ -56,6 +57,8 @@ From the repository root:
 dotnet tool restore
 dotnet ef database update --project OsgbPlatform.Infrastructure --startup-project OsgbPlatform.Api
 ```
+
+`database update` also adds sample data to empty tables. Some certificate dates are relative to that day, so the expiry report has entries; as time passes these certificates expire, and resetting the database renews them.
 
 Set the token signing key and the demo users' passwords as user secrets; they are not stored in the repository. In PowerShell:
 
@@ -156,6 +159,7 @@ OsgbPlatform.Tests/
 frontend/
   src/api/            API client and generated types
   src/auth/           Session, signed-in user, protected pages
+  src/components/     Shared tables, form fields, badges
   src/pages/          Pages
 .github/workflows/    CI: build and test, front end lint and build
 docs/
@@ -194,5 +198,5 @@ Status codes, authentication, paging and report rules: [docs/api-conventions.md]
 - [ ] Structured logging and health checks
 - [ ] Docker and docker-compose
 - [x] CI with GitHub Actions
-- [ ] React + TypeScript front end
+- [x] React + TypeScript front end
 - [ ] Cloud deployment
